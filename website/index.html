@@ -266,7 +266,7 @@ function showPage() {
     box.className = "code";
     box.append(pre);
     const lang = (code.className.match(/language-(\w+)/) || [])[1];
-    if (["java", "sql", "bash", "json"].includes(lang)) {
+    if (["java", "sql", "bash", "json", "js", "jsx"].includes(lang)) {
       hljs.highlightElement(code);
       const copy = document.createElement("button");
       copy.className = "copy";
