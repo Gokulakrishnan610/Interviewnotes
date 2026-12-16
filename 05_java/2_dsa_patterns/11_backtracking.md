@@ -24,6 +24,31 @@ For each element there are two choices: take it or skip it. So there are 2ⁿ su
        [1,2]  [1]  [2]  []
 ```
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart TD
+    r["[ ]"] -- "take 1" --> a["[1]"]
+    r -- "skip 1" --> b["[ ]"]
+    a -- "take 2" --> a1["[1,2]"]
+    a -- "skip 2" --> a2["[1]"]
+    b -- "take 2" --> b1["[2]"]
+    b -- "skip 2" --> b2["[ ]"]
+    a1 -- "take 3" --> L1["[1,2,3]"]:::ok
+    a1 -- "skip 3" --> L2["[1,2]"]:::ok
+    a2 -- "take 3" --> L3["[1,3]"]:::ok
+    a2 -- "skip 3" --> L4["[1]"]:::ok
+    b1 -- "take 3" --> L5["[2,3]"]:::ok
+    b1 -- "skip 3" --> L6["[2]"]:::ok
+    b2 -- "take 3" --> L7["[3]"]:::ok
+    b2 -- "skip 3" --> L8["[ ]"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+```
+
+Every path from the top to a green leaf is one subset. The program walks the tree left to right, so it prints the leaves in this order. Going back up a level is the **undo** (`cur.remove`).
+
+
 ```java
 import java.util.ArrayList;
 
@@ -54,6 +79,26 @@ Output:
 
 ## Problem 2: all permutations of a string
 Swap each letter into position `i`, solve the rest, then swap back.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart TD
+    p["abc : fix position 0"] -- "swap 0,0" --> p1["abc : fix position 1"]
+    p -- "swap 0,1" --> p2["bac : fix position 1"]
+    p -- "swap 0,2" --> p3["cba : fix position 1"]
+    p1 -- "swap 1,1" --> q1["abc"]:::ok
+    p1 -- "swap 1,2" --> q2["acb"]:::ok
+    p2 -- "swap 1,1" --> q3["bac"]:::ok
+    p2 -- "swap 1,2" --> q4["bca"]:::ok
+    p3 -- "swap 1,1" --> q5["cba"]:::ok
+    p3 -- "swap 1,2" --> q6["cab"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+```
+
+Level 1 chooses the first letter, level 2 the second; the last letter is then fixed. After each child the swap is undone, so the next branch starts from the same string.
+
 
 ```java
 public class Permutations {
@@ -90,6 +135,27 @@ abc acb bac bca cba cab
 
 ## Problem 3: combinations that add up to a target (reuse allowed)
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart TD
+    r["need 7"] -- "+2" --> a["[2] need 5"]
+    r -- "+3" --> b["[3] need 4"]
+    r -- "+6" --> c["[6] need 1"]:::bad
+    r -- "+7" --> d["[7] need 0"]:::ok
+    a -- "+2" --> a1["[2,2] need 3"]
+    a -- "+3" --> a2["[2,3] need 2"]:::bad
+    a1 -- "+2" --> a11["[2,2,2] need 1"]:::bad
+    a1 -- "+3" --> a12["[2,2,3] need 0"]:::ok
+    b -- "+3" --> b1["[3,3] need 1"]:::bad
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
+```
+
+Green = sum reached 7 (printed). Red = no allowed number is small enough, so that branch stops. Numbers bigger than what is still needed are never tried (`continue`), and a branch only uses numbers from its own position onward, so `[3, 2, 2]` is never made again.
+
+
 ```java
 import java.util.ArrayList;
 
@@ -122,6 +188,38 @@ Output:
 
 ## Problem 4: N-Queens (n = 4)
 Place one queen in each row so that no two share a column or diagonal.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+The search, row by row (columns are numbered 0 to 3):
+
+| Row | Column | What happens | Queens so far (column of each row) |
+|---|---|---|---|
+| 0 | 0 | safe: place queen | 0 |
+| 1 | 2 | safe: place queen | 0 2 |
+| 2 | – | no safe column: go back up | 0 2 |
+| 1 | 2 | dead end below: remove queen, try next column | 0 |
+| 1 | 3 | safe: place queen | 0 3 |
+| 2 | 1 | safe: place queen | 0 3 1 |
+| 3 | – | no safe column: go back up | 0 3 1 |
+| 2 | 1 | dead end below: remove queen, try next column | 0 3 |
+| 1 | 3 | dead end below: remove queen, try next column | 0 |
+| 0 | 0 | dead end below: remove queen, try next column |  |
+| 0 | 1 | safe: place queen | 1 |
+| 1 | 3 | safe: place queen | 1 3 |
+| 2 | 0 | safe: place queen | 1 3 0 |
+| 3 | 2 | safe: place queen | 1 3 0 2 |
+
+Final board, queens at columns 1, 3, 0, 2:
+
+|  | col 0 | col 1 | col 2 | col 3 |
+|---|---|---|---|---|
+| row 0 | · | **Q** | · | · |
+| row 1 | · | · | · | **Q** |
+| row 2 | **Q** | · | · | · |
+| row 3 | · | · | **Q** | · |
+
 
 ```java
 public class NQueens {

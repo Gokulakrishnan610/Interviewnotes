@@ -25,6 +25,46 @@ Inorder of a **BST** comes out sorted.
 
 ## Problem 1: traversals and height
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart TD
+    n1((1)) --> n2((2))
+    n1 --> n3((3))
+    n2 --> n4((4))
+    n2 --> n5((5))
+```
+
+**When each node is printed** in every traversal:
+
+| Node | Preorder | Inorder | Postorder | Level order |
+|---|---|---|---|---|
+| 1 | 1st | 4th | 5th | 1st |
+| 2 | 2nd | 2nd | 3rd | 2nd |
+| 4 | 3rd | 1st | 1st | 4th |
+| 5 | 4th | 3rd | 2nd | 5th |
+| 3 | 5th | 5th | 4th | 3rd |
+
+**Level order with a queue.** `size` = how many nodes are in this level:
+
+| Level | Queue size at start | Printed | Queue after (children added) |
+|---|---|---|---|
+| 0 | 1 | 1 | `[2, 3]` |
+| 1 | 2 | 2 3 | `[4, 5]` |
+| 2 | 2 | 4 5 | (empty) |
+
+**Height**, computed from the bottom up (empty child = 0):
+
+```mermaid
+flowchart TD
+    h1["1 : 1 + max(2, 1) = 3"] --> h2["2 : 1 + max(1, 1) = 2"]
+    h1 --> h3["3 : 1 + max(0, 0) = 1"]
+    h2 --> h4["4 : 1"]
+    h2 --> h5["5 : 1"]
+```
+
+
 ```java
 import java.util.ArrayDeque;
 
@@ -90,6 +130,43 @@ height 3
 ## Problem 2: BST insert, search and validate
 To validate, every node must lie inside a range. Comparing only with its children is **not** enough.
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+Inserting 50, 30, 70, 20, 40 (smaller goes left, bigger goes right):
+
+```mermaid
+flowchart TD
+    b50((50)) --> b30((30))
+    b50 --> b70((70))
+    b30 --> b20((20))
+    b30 --> b40((40))
+```
+
+| Search | Path (smaller → left, bigger → right) | Result |
+|---|---|---|
+| 40 | 50 → 30 → 40 | found |
+| 60 | 50 → 70 → (null) | not found |
+
+**Validate.** After changing 40 to 55, 55 is bigger than its parent 30 (so the parent check passes) but it sits on the **left** of 50:
+
+```mermaid
+flowchart TD
+    v50((50)) --> v30((30))
+    v50 --> v70((70))
+    v30 --> v20((20))
+    v30 --> v55((55)):::bad
+classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
+```
+
+| Node | Allowed range (min, max) | OK? |
+|---|---|---|
+| 50 | (−∞, +∞) | yes |
+| 30 | (−∞, 50) | yes |
+| 20 | (−∞, 30) | yes |
+| 55 | (30, 50) | **no: 55 ≥ 50 → invalid** |
+
+
 ```java
 public class BstDemo {
     static class Node {
@@ -140,6 +217,32 @@ false
 
 ## Problem 3: lowest common ancestor
 Find the deepest node that has both p and q under it. If p is found on one side and q on the other, this node is the answer.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart TD
+    n1((1)) --> n2((2)):::a
+    n1 --> n3((3))
+    n2 --> n4((4)):::ok
+    n2 --> n5((5)):::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+classDef a fill:#1565c0,color:#fff,stroke:#0d47a1
+```
+
+For p = 4, q = 5, each call returns what it found below it:
+
+| Call | Left returns | Right returns | This call returns |
+|---|---|---|---|
+| lca(4) | – | – | 4 (it is p) |
+| lca(5) | – | – | 5 (it is q) |
+| lca(2) | 4 | 5 | **2** (found on both sides) |
+| lca(3) | null | null | null |
+| lca(1) | 2 | null | 2 → answer 2 |
+
+For p = 4, q = 3: `lca(2)` returns 4 (only its left side found something), `lca(3)` returns 3, so `lca(1)` gets something from both sides and the answer is **1**.
+
 
 ```java
 public class LcaDemo {

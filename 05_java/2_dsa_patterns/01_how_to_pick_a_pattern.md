@@ -27,6 +27,30 @@ A **DSA pattern** is an idea that solves many problems. Learn about 13 patterns 
 | Grid, islands, network, shortest steps | Graphs, BFS / DFS | 13 |
 | Number of ways, min/max cost, choices overlap | Dynamic programming | 14 |
 
+<!-- how-it-works -->
+## The clue table as a picture
+
+```mermaid
+flowchart TD
+    Q[Read the problem] --> A{Array or string?}
+    Q --> B{Another structure?}
+    Q --> C{Asks for every option or a count?}
+    A -- "sorted, find a pair" --> TP[02 Two pointers]
+    A -- "longest or shortest continuous part" --> SW[03 Sliding window]
+    A -- "many range sums, or sum = k" --> PS[04 Prefix sum]
+    A -- "seen before, count, group" --> H[05 Hashing]
+    A -- "sorted, or smallest value that works" --> BS[06 Binary search]
+    A -- "max subarray, best so far" --> K[07 Kadane and greedy]
+    B -- "linked list middle or cycle" --> FS[08 Fast and slow]
+    B -- "brackets, next greater" --> ST[09 Stack]
+    B -- "top k, kth largest" --> HP[10 Heap]
+    B -- "hierarchy, levels" --> TR[12 Trees]
+    B -- "grid, network, fewest steps" --> GR[13 Graphs]
+    C -- "list every subset or order" --> BT[11 Backtracking]
+    C -- "number of ways, min or max cost" --> DP[14 Dynamic programming]
+```
+
+
 ## How fast must it be?
 
 | n up to | Usually fast enough |

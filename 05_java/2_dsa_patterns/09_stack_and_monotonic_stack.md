@@ -5,6 +5,22 @@
 ## Problem 1: valid brackets
 Push each opening bracket. A closing bracket must match the one on top.
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+`"{[()]}"`. Opening brackets push the closer we expect; a closing bracket must match the top:
+
+| char | Action | Stack (top on the right) |
+|---|---|---|
+| { | opening: push the expected '}' | `}` |
+| [ | opening: push the expected ']' | `} ]` |
+| ( | opening: push the expected ')' | `} ] )` |
+| ) | closing: pop ')', matches | `} ]` |
+| ] | closing: pop ']', matches | `}` |
+| } | closing: pop '}', matches | (empty) |
+| (end) | stack empty → valid |  |
+
+
 ```java
 import java.util.ArrayDeque;
 
@@ -48,6 +64,28 @@ a = [4 5 2 10]
 10 has no answer → -1
 ```
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    e4((4)) -- "next greater" --> e5((5))
+    e5 -- "next greater" --> e10((10))
+    e2((2)) -- "next greater" --> e10
+    e10 -.-> none(["none: −1"])
+```
+
+The stack holds numbers still waiting for an answer, and the values in it always decrease from bottom to top:
+
+| i | a[i] | Pops (answers found) | Stack values (top on the right) |
+|---|---|---|---|
+| 0 | 4 | – | `4` |
+| 1 | 5 | next(4) = 5 | `5` |
+| 2 | 2 | – | `5 2` |
+| 3 | 10 | next(2) = 10, next(5) = 10 | `10` |
+| (end) |  | still waiting → −1: 10 |  |
+
+
 ```java
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -77,6 +115,21 @@ Output:
 
 ## Problem 3: evaluate an expression such as "2+3*4-6/2"
 Multiply and divide straight away. Push the rest, then add everything.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+`"2+3*4-6/2"`. Each number is handled when the operator after it (or the end) arrives:
+
+| Number | Operator before it | Action | Stack | Next operator |
+|---|---|---|---|---|
+| 2 | + | op '+': push 2 | `2` | + |
+| 3 | + | op '+': push 3 | `2 3` | * |
+| 4 | * | op '*': pop 3, push 3 × 4 = 12 | `2 12` | - |
+| 6 | - | op '-': push −6 | `2 12 -6` | / |
+| 2 | / | op '/': pop -6, push -6 / 2 = -3 | `2 12 -3` | (end) |
+|  |  | add everything: 2 + 12 + -3 | = 11 |  |
+
 
 ```java
 import java.util.ArrayDeque;
@@ -117,6 +170,20 @@ Output:
 
 ## Problem 4: a stack that gives its minimum in O(1)
 Keep a second stack holding the minimum at each level.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+Both stacks move together, so the top of `mins` is always the minimum of what is in `stack`:
+
+| Operation | stack (top on the right) | mins (top on the right) | min = top of mins |
+|---|---|---|---|
+| push 5 | `[5]` | `[5]` | 5 |
+| push 2 | `[5, 2]` | `[5, 2]` | 2 |
+| push 7 | `[5, 2, 7]` | `[5, 2, 2]` | 2 |
+| pop (7) | `[5, 2]` | `[5, 2]` | 2 |
+| pop (2) | `[5]` | `[5]` | 5 |
+
 
 ```java
 import java.util.ArrayDeque;

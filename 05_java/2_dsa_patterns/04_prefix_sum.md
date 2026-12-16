@@ -13,6 +13,25 @@ sum(1..3) = prefix[4] - prefix[1] = 9 - 3 = 6    (1 + 4 + 1)
 
 ## Problem 1: many range-sum questions
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    P4["prefix[4] = 3 + 1 + 4 + 1 = 9"] -- "minus" --> P1["prefix[1] = 3"]
+    P1 -- "leaves" --> R["a[1..3] = 1 + 4 + 1 = 6"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+```
+
+`a = {3, 1, 4, 1, 5}`, `prefix = {0, 3, 4, 8, 9, 14}`:
+
+| Query | Formula | Value | Check |
+|---|---|---|---|
+| sum(1..3) | prefix[4] − prefix[1] | 9 − 3 = 6 | 1 + 4 + 1 |
+| sum(0..4) | prefix[5] − prefix[0] | 14 − 0 = 14 | 3 + 1 + 4 + 1 + 5 |
+| sum(2..2) | prefix[3] − prefix[2] | 8 − 4 = 4 | 4 |
+
+
 ```java
 public class RangeSum {
     public static void main(String[] args) {
@@ -48,6 +67,25 @@ running 3: need  0 → 1 time   [1 2]
 running 6: need  3 → 1 time   [3]       total = 2
 ```
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    s0(("0")) -- "+1" --> s1(("1")) -- "+2" --> s3(("3")) -- "+3" --> s6(("6"))
+    s0 -. "3 − 0 = 3 : subarray 1, 2" .-> s3
+    s3 -. "6 − 3 = 3 : subarray 3" .-> s6
+```
+
+The circles are running sums. Two running sums that differ by k = 3 mean the part between them adds up to 3.
+
+| i | x | Running sum | Need (sum − k) | Seen sums before (sum: times) | Found | Count |
+|---|---|---|---|---|---|---|
+| 0 | 1 | 1 | -2 | {0: 1} | +0 | 0 |
+| 1 | 2 | 3 | 0 | {0: 1, 1: 1} | +1 | 1 |
+| 2 | 3 | 6 | 3 | {0: 1, 1: 1, 3: 1} | +1 | 2 |
+
+
 ```java
 import java.util.HashMap;
 
@@ -75,6 +113,19 @@ Output:
 
 ## Problem 3: equilibrium index (left sum = right sum)
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+`a = {1, 7, 3, 6, 5, 6}`, total = 28:
+
+| i | a[i] | Left sum | Right sum = total − left − a[i] | Equal? |
+|---|---|---|---|---|
+| 0 | 1 | 0 | 28 − 0 − 1 = 27 | no |
+| 1 | 7 | 1 | 28 − 1 − 7 = 20 | no |
+| 2 | 3 | 8 | 28 − 8 − 3 = 17 | no |
+| 3 | 6 | 11 | 28 − 11 − 6 = 11 | equal: answer |
+
+
 ```java
 public class Equilibrium {
     public static void main(String[] args) {
@@ -101,6 +152,19 @@ index 3
 
 ## Problem 4: product of everything except itself, without division
 Answer at i = (product of everything on the left) × (product of everything on the right).
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+`a = {1, 2, 3, 4}`. Pass 1 stores the left product; pass 2 multiplies in the right product:
+
+| i | a[i] | Product of the left (pass 1) | Product of the right (pass 2) | Answer |
+|---|---|---|---|---|
+| 0 | 1 | 1 | 24 | 1 × 24 = 24 |
+| 1 | 2 | 1 | 12 | 1 × 12 = 12 |
+| 2 | 3 | 2 | 4 | 2 × 4 = 8 |
+| 3 | 4 | 6 | 1 | 6 × 1 = 6 |
+
 
 ```java
 import java.util.Arrays;

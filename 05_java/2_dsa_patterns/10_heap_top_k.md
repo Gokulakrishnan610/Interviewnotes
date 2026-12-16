@@ -19,6 +19,28 @@ k = 2, a = [3 2 1 5 6 4]
 top = 5 = 2nd largest
 ```
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    IN["numbers arrive: 3 2 1 5 6 4"] --> H{{"min-heap, at most 2 inside"}}
+    H -- "too many: remove the smallest" --> OUT["thrown away: 1, 2, 3, 4"]:::bad
+    H -- "stays" --> TOP["5 and 6 : top 5 is the 2nd largest"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
+```
+
+| Add | Size > 2? | Heap (sorted for reading) | Top (smallest) |
+|---|---|---|---|
+| 3 | size ≤ 2: keep | `[3]` | 3 |
+| 2 | size ≤ 2: keep | `[2, 3]` | 2 |
+| 1 | remove smallest 1 | `[2, 3]` | 2 |
+| 5 | remove smallest 2 | `[3, 5]` | 3 |
+| 6 | remove smallest 3 | `[5, 6]` | 5 |
+| 4 | remove smallest 4 | `[5, 6]` | 5 |
+
+
 ```java
 import java.util.PriorityQueue;
 
@@ -44,6 +66,27 @@ Output:
 
 ## Problem 2: top k frequent elements
 Count with a HashMap, then keep k in a heap ordered by count.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    A["1 1 1 2 2 3"] --> C["counts: 1 → 3, 2 → 2, 3 → 1"]
+    C --> H{{"min-heap by count, at most 2 inside"}}
+    H -- "removed: least frequent" --> X["3"]:::bad
+    H -- "kept" --> K["2 then 1"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
+```
+
+| Add | Heap (lowest count on top) | Action |
+|---|---|---|
+| 1 (count 3) | 1 | size ≤ 2: keep |
+| 2 (count 2) | 2, 1 | size ≤ 2: keep |
+| 3 (count 1) | 3, 2, 1 | size 3 > 2: remove the top, 3 |
+| (end) | 2, 1 | poll prints 2 then 1 (least frequent first) |
+
 
 ```java
 import java.util.HashMap;
@@ -75,6 +118,30 @@ Output:
 
 ## Problem 3: merge k sorted arrays
 Keep the front element of each array in a heap. Take the smallest, then add the next one from the same array.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    A0["array 0: 1 4 7"] --> H{{"heap: the front value of each array"}}
+    A1["array 1: 2 5"] --> H
+    A2["array 2: 3 6 8"] --> H
+    H -- "take the smallest, then push the next value of the same array" --> O["1 2 3 4 5 6 7 8"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+```
+
+| Take smallest | Then | Heap values | Output so far |
+|---|---|---|---|
+| 1 (array 0) | push 4 (array 0) | `[2, 3, 4]` | 1 |
+| 2 (array 1) | push 5 (array 1) | `[3, 4, 5]` | 1 2 |
+| 3 (array 2) | push 6 (array 2) | `[4, 5, 6]` | 1 2 3 |
+| 4 (array 0) | push 7 (array 0) | `[5, 6, 7]` | 1 2 3 4 |
+| 5 (array 1) | array 1 finished | `[6, 7]` | 1 2 3 4 5 |
+| 6 (array 2) | push 8 (array 2) | `[7, 8]` | 1 2 3 4 5 6 |
+| 7 (array 0) | array 0 finished | `[8]` | 1 2 3 4 5 6 7 |
+| 8 (array 2) | array 2 finished | `[]` | 1 2 3 4 5 6 7 8 |
+
 
 ```java
 import java.util.PriorityQueue;

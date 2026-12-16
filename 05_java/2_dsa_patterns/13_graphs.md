@@ -19,6 +19,36 @@ Always keep a **visited** array, or you will loop forever. Both take O(V + E), w
 
 ## Problem 1: BFS and DFS
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    g0((0)) --- g1((1))
+    g0 --- g2((2))
+    g1 --- g3((3))
+    g2 --- g3
+```
+
+**BFS from 0** (queue, level by level):
+
+| Take from queue | Add unvisited neighbours | Queue now |
+|---|---|---|
+| 0 | 1, 2 | `[1, 2]` |
+| 1 | 3 | `[2, 3]` |
+| 2 | – (already visited) | `[3]` |
+| 3 | – (already visited) | (empty) |
+
+**DFS from 0** (go deep first, come back when stuck):
+
+| Call (depth) | Action | Neighbours checked (in order) |
+|---|---|---|
+| dfs(0) | visit 0 | 1, 2 |
+| → dfs(1) | visit 1 | 0 (visited), 3 |
+| → → dfs(3) | visit 3 | 1 (visited), 2 |
+| → → → dfs(2) | visit 2 | 0 (visited), 3 (visited) |
+
+
 ```java
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -76,6 +106,28 @@ Output:
 ## Problem 2: number of islands
 Each cell is a node, and its 4 neighbours are its edges. When you find land, count one island and sink all of it.
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+The grid, with each island given a letter. The outer loop finds A first, sinks all of A, and so on:
+
+|  | c0 | c1 | c2 | c3 | c4 |
+|---|---|---|---|---|---|
+| r0 | **A** | **A** | · | · | · |
+| r1 | **A** | **A** | · | · | · |
+| r2 | · | · | **B** | · | · |
+| r3 | · | · | · | **C** | **C** |
+
+```mermaid
+flowchart LR
+    S["scan cell by cell"] --> L{"land '1'?"}
+    L -- no --> S
+    L -- yes --> C["count++"] --> K["sink: turn it and all touching land into '0'"] --> S
+```
+
+Three times the scan meets new land, so the answer is 3.
+
+
 ```java
 public class Islands {
     static void sink(char[][] g, int r, int c) {
@@ -116,6 +168,26 @@ Output:
 
 ## Problem 3: shortest path in a maze (BFS)
 0 = open, 1 = wall. Go from the top-left to the bottom-right and count the steps.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+BFS spreads out one step at a time. Each open cell shows the step at which BFS first reaches it:
+
+|  | col 0 | col 1 | col 2 |
+|---|---|---|---|
+| row 0 | **0** | **1** | wall |
+| row 1 | wall | **2** | **3** |
+| row 2 | wall | wall | **4** |
+
+```mermaid
+flowchart LR
+    p00["(0,0) : 0"] --> p01["(0,1) : 1"] --> p11["(1,1) : 2"] --> p12["(1,2) : 3"] --> p22["(2,2) : 4"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+```
+
+Because BFS reaches cells in order of distance, the first time it reaches the exit is the shortest path: 4 steps.
+
 
 ```java
 import java.util.ArrayDeque;
@@ -158,6 +230,28 @@ Output:
 `{1, 0}` means: finish course 0 before course 1. Can all courses be finished?
 
 **Idea:** take courses that need nothing. After taking one, reduce the count for the courses that depend on it. If some are never reached, there is a cycle.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+```mermaid
+flowchart LR
+    c0((0)) --> c1((1))
+    c0 --> c2((2))
+    c1 --> c3((3))
+    c2 --> c3
+```
+
+An arrow `0 → 1` means "0 before 1". `need[i]` counts the arrows coming into i:
+
+| Take course | Reduce the courses that depend on it | Counts | Queue (ready) |
+|---|---|---|---|
+| (start) |  | need = `[0, 1, 1, 2]` | `[0]` |
+| 0 | need[1] → 0 (ready), need[2] → 0 (ready) | need = `[0, 0, 0, 2]` | `[1, 2]` |
+| 1 | need[3] → 1 | need = `[0, 0, 0, 1]` | `[2]` |
+| 2 | need[3] → 0 (ready) | need = `[0, 0, 0, 0]` | `[3]` |
+| 3 | – | need = `[0, 0, 0, 0]` | (empty) |
+
 
 ```java
 import java.util.ArrayDeque;

@@ -23,6 +23,41 @@ fib(5)
 
 ## Problem 1: Fibonacci in three ways
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+The plain recursion for `fib(5)`. Red calls repeat work that was already done somewhere else:
+
+```mermaid
+flowchart TD
+    f5["fib 5"] --> f4["fib 4"]
+    f5 --> f3a["fib 3"]:::bad
+    f4 --> f3b["fib 3"]
+    f4 --> f2a["fib 2"]:::bad
+    f3b --> f2b["fib 2"]
+    f3b --> f1a["fib 1"]
+    f2b --> f1b["fib 1"]
+    f2b --> f0a["fib 0"]
+    f2a --> f1c["fib 1"]:::bad
+    f2a --> f0b["fib 0"]:::bad
+    f3a --> f2c["fib 2"]:::bad
+    f3a --> f1d["fib 1"]:::bad
+    f2c --> f1e["fib 1"]:::bad
+    f2c --> f0c["fib 0"]:::bad
+classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
+```
+
+With memo or a table, each value is computed once:
+
+```mermaid
+flowchart LR
+    d0["dp 0 = 0"] --> d1["dp 1 = 1"] --> d2["dp 2 = 1"] --> d3["dp 3 = 2"] --> d4["dp 4 = 3"] --> d5["dp 5 = 5"]:::ok
+classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+```
+
+15 calls become 6 values. For `fib(20)` it is 21891 calls against 21 values.
+
+
 ```java
 public class FibDp {
     static int calls = 0;
@@ -65,6 +100,22 @@ Output:
 You cannot rob two neighbours. `dp[i]` = the most money from the first houses up to i.
 At each house: **skip** it (`dp[i-1]`) or **rob** it (`dp[i-2] + a[i]`).
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+`a = {2, 7, 9, 3, 1}`:
+
+| House | Money | Skip it (best up to previous) | Rob it (best two back + money) | Best | Choice |
+|---|---|---|---|---|---|
+| 0 | 2 | 0 | 0 + 2 = 2 | 2 | rob |
+| 1 | 7 | 2 | 0 + 7 = 7 | 7 | rob |
+| 2 | 9 | 7 | 2 + 9 = 11 | 11 | rob |
+| 3 | 3 | 11 | 7 + 3 = 10 | 11 | skip |
+| 4 | 1 | 11 | 11 + 1 = 12 | 12 | rob |
+
+Best plan: rob houses 0, 2 and 4: 2 + 9 + 1 = 12.
+
+
 ```java
 public class HouseRobber {
     public static void main(String[] args) {
@@ -88,6 +139,22 @@ Output:
 
 ## Problem 3: coin change (fewest coins)
 `dp[x]` = the fewest coins needed to make x. Try each coin last: `dp[x] = dp[x - coin] + 1`.
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+coins `{1, 3, 4}`, amount 6. Fill `dp` from 0 upward:
+
+| Amount x | Try each coin last | dp[x] (fewest) | One best way |
+|---|---|---|---|
+| 0 | base case | 0 | – |
+| 1 | coin 1: dp[0] + 1 = 1 | 1 | 1 + make 0 |
+| 2 | coin 1: dp[1] + 1 = 2 | 2 | 1 + make 1 |
+| 3 | coin 1: dp[2] + 1 = 3; coin 3: dp[0] + 1 = 1 | 1 | 3 + make 0 |
+| 4 | coin 1: dp[3] + 1 = 2; coin 3: dp[1] + 1 = 2; coin 4: dp[0] + 1 = 1 | 1 | 4 + make 0 |
+| 5 | coin 1: dp[4] + 1 = 2; coin 3: dp[2] + 1 = 3; coin 4: dp[1] + 1 = 2 | 2 | 1 + make 4 |
+| 6 | coin 1: dp[5] + 1 = 3; coin 3: dp[3] + 1 = 2; coin 4: dp[2] + 1 = 3 | 2 | 3 + make 3 |
+
 
 ```java
 import java.util.Arrays;
@@ -120,6 +187,22 @@ Greedy would take 4 + 1 + 1 = 3 coins. DP finds 3 + 3 = 2 coins. This is a good 
 ## Problem 4: 0/1 knapsack
 Each item is either taken or left. `dp[w]` = the best value with capacity w.
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+Items (weight, value): (1, 1), (3, 4), (4, 5), (5, 7), capacity 7. The `dp` row after each item:
+
+| After item | w=0 | w=1 | w=2 | w=3 | w=4 | w=5 | w=6 | w=7 |
+|---|---|---|---|---|---|---|---|---|
+| (no items) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| + item 0 (w 1, v 1) | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| + item 1 (w 3, v 4) | 0 | 1 | 1 | 4 | 5 | 5 | 5 | 5 |
+| + item 2 (w 4, v 5) | 0 | 1 | 1 | 4 | 5 | 6 | 6 | 9 |
+| + item 3 (w 5, v 7) | 0 | 1 | 1 | 4 | 5 | 7 | 8 | 9 |
+
+Answer `dp[7] = 9`: take the items of weight 3 and 4 (values 4 + 5).
+
+
 ```java
 public class Knapsack {
     public static void main(String[] args) {
@@ -147,6 +230,23 @@ A **subsequence** keeps the order but may skip letters. `dp[i][j]` = LCS of the 
 - Last letters match → `1 + dp[i-1][j-1]`
 - They don't match → the better of `dp[i-1][j]` and `dp[i][j-1]`
 
+<!-- how-it-works -->
+**How it works, step by step**
+
+`a = "abcde"` down the side, `b = "ace"` across the top. **Bold ↖** cells are letter matches (1 + the diagonal); every other cell copies the bigger of up or left:
+
+|  | (empty) | a | c | e |
+|---|---|---|---|---|
+| (empty) | 0 | 0 | 0 | 0 |
+| a | 0 | **1** ↖ | 1 | 1 |
+| b | 0 | 1 | 1 | 1 |
+| c | 0 | 1 | **2** ↖ | 2 |
+| d | 0 | 1 | 2 | 2 |
+| e | 0 | 1 | 2 | **3** ↖ |
+
+The matches spell the answer: a, c, e → length 3.
+
+
 ```java
 public class Lcs {
     public static void main(String[] args) {
@@ -171,6 +271,25 @@ Output:
 
 ## Problem 6: longest increasing subsequence (LIS)
 `dp[i]` = the longest one **ending** at i. Look at every smaller number before it. O(n²).
+
+<!-- how-it-works -->
+**How it works, step by step**
+
+`a = {10, 9, 2, 5, 3, 7, 101, 18}`:
+
+| i | a[i] | Smaller numbers before it | Best one to extend | dp[i] | Best |
+|---|---|---|---|---|---|
+| 0 | 10 | none | – | 1 | 1 |
+| 1 | 9 | none | – | 1 | 1 |
+| 2 | 2 | none | – | 1 | 1 |
+| 3 | 5 | 2 | after 2 (dp 1) | 2 | 2 |
+| 4 | 3 | 2 | after 2 (dp 1) | 2 | 2 |
+| 5 | 7 | 2, 5, 3 | after 5 (dp 2) | 3 | 3 |
+| 6 | 101 | 10, 9, 2, 5, 3, 7 | after 7 (dp 3) | 4 | 4 |
+| 7 | 18 | 10, 9, 2, 5, 3, 7 | after 7 (dp 3) | 4 | 4 |
+
+One longest one: 2, 3, 7, 18 (length 4).
+
 
 ```java
 public class Lis {
