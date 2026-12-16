@@ -1,0 +1,12 @@
+# compiled Java output
+out/
+*.class
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# local tools
+.claude/
+.vercel/
