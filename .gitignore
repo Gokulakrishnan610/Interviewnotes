@@ -10,3 +10,5 @@ out/
 # local tools
 .claude/
 .vercel/
+.vercel
+.env*
