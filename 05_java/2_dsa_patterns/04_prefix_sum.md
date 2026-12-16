@@ -16,20 +16,17 @@ sum(1..3) = prefix[4] - prefix[1] = 9 - 3 = 6    (1 + 4 + 1)
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    P4["prefix[4] = 3 + 1 + 4 + 1 = 9"] -- "minus" --> P1["prefix[1] = 3"]
-    P1 -- "leaves" --> R["a[1..3] = 1 + 4 + 1 = 6"]:::ok
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
+Each question uses two boxes of the prefix array, so it takes O(1).
+
+```steps
+0 3 4 8 9 14 ::  :: The prefix array: `prefix[i]` = sum of the first i numbers of `a = {3, 1, 4, 1, 5}`.
+3 1 4 1 5 :: l=1 r=3 :: Question: sum of `a[1..3]` :: win=1..3
+0 3 4 8 9 14 :: p[1]=1 p[4]=4 :: Answer: `prefix[4] − prefix[1]` = 9 − 3 = **6** :: g=1,4
+3 1 4 1 5 :: l=0 r=4 :: Question: sum of `a[0..4]` :: win=0..4
+0 3 4 8 9 14 :: p[0]=0 p[5]=5 :: Answer: `prefix[5] − prefix[0]` = 14 − 0 = **14** :: g=0,5
+3 1 4 1 5 :: l=2 r=2 :: Question: sum of `a[2..2]` :: win=2..2
+0 3 4 8 9 14 :: p[2]=2 p[3]=3 :: Answer: `prefix[3] − prefix[2]` = 8 − 4 = **4** :: g=2,3
 ```
-
-`a = {3, 1, 4, 1, 5}`, `prefix = {0, 3, 4, 8, 9, 14}`:
-
-| Query | Formula | Value | Check |
-|---|---|---|---|
-| sum(1..3) | prefix[4] − prefix[1] | 9 − 3 = 6 | 1 + 4 + 1 |
-| sum(0..4) | prefix[5] − prefix[0] | 14 − 0 = 14 | 3 + 1 + 4 + 1 + 5 |
-| sum(2..2) | prefix[3] − prefix[2] | 8 − 4 = 4 | 4 |
 
 
 ```java
@@ -70,20 +67,15 @@ running 6: need  3 → 1 time   [3]       total = 2
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    s0(("0")) -- "+1" --> s1(("1")) -- "+2" --> s3(("3")) -- "+3" --> s6(("6"))
-    s0 -. "3 − 0 = 3 : subarray 1, 2" .-> s3
-    s3 -. "6 − 3 = 3 : subarray 3" .-> s6
+`a = {1, 2, 3}`, k = 3:
+
+We remember every running sum seen so far (starting with 0).
+
+```steps
+1 2 3 :: i=0 :: Running sum 1. Need 1 − 3 = -2: not among the sums seen {0}. count = 0 :: win=0..0
+1 2 3 :: i=1 :: Running sum 3. Need 3 − 3 = 0, seen before → the green part `a[0..1]` adds up to 3. count = 1 :: g=0..1
+1 2 3 :: i=2 :: Running sum 6. Need 6 − 3 = 3, seen before → the green part `a[2..2]` adds up to 3. count = 2 :: g=2..2
 ```
-
-The circles are running sums. Two running sums that differ by k = 3 mean the part between them adds up to 3.
-
-| i | x | Running sum | Need (sum − k) | Seen sums before (sum: times) | Found | Count |
-|---|---|---|---|---|---|---|
-| 0 | 1 | 1 | -2 | {0: 1} | +0 | 0 |
-| 1 | 2 | 3 | 0 | {0: 1, 1: 1} | +1 | 1 |
-| 2 | 3 | 6 | 3 | {0: 1, 1: 1, 3: 1} | +1 | 2 |
 
 
 ```java
@@ -116,14 +108,16 @@ Output:
 <!-- how-it-works -->
 **How it works, step by step**
 
-`a = {1, 7, 3, 6, 5, 6}`, total = 28:
+`a = {1, 7, 3, 6, 5, 6}`:
 
-| i | a[i] | Left sum | Right sum = total − left − a[i] | Equal? |
-|---|---|---|---|---|
-| 0 | 1 | 0 | 28 − 0 − 1 = 27 | no |
-| 1 | 7 | 1 | 28 − 1 − 7 = 20 | no |
-| 2 | 3 | 8 | 28 − 8 − 3 = 17 | no |
-| 3 | 6 | 11 | 28 − 11 − 6 = 11 | equal: answer |
+Blue = left of i, orange = right of i. Total = 28.
+
+```steps
+1 7 3 6 5 6 :: i=0 :: left sum 0, right sum 28 − 0 − 1 = 27: not equal. :: o=1..5
+1 7 3 6 5 6 :: i=1 :: left sum 1, right sum 28 − 1 − 7 = 20: not equal. :: b=0..0 o=2..5
+1 7 3 6 5 6 :: i=2 :: left sum 8, right sum 28 − 8 − 3 = 17: not equal. :: b=0..1 o=3..5
+1 7 3 6 5 6 :: i=3 :: left 11 = right 11: **index 3** is the answer. :: b=0..2 g=3 o=4..5
+```
 
 
 ```java
@@ -156,14 +150,16 @@ Answer at i = (product of everything on the left) × (product of everything on t
 <!-- how-it-works -->
 **How it works, step by step**
 
-`a = {1, 2, 3, 4}`. Pass 1 stores the left product; pass 2 multiplies in the right product:
+`a = {1, 2, 3, 4}`:
 
-| i | a[i] | Product of the left (pass 1) | Product of the right (pass 2) | Answer |
-|---|---|---|---|---|
-| 0 | 1 | 1 | 24 | 1 × 24 = 24 |
-| 1 | 2 | 1 | 12 | 1 × 12 = 12 |
-| 2 | 3 | 2 | 4 | 2 × 4 = 8 |
-| 3 | 4 | 6 | 1 | 6 × 1 = 6 |
+Blue = numbers on the left of i, orange = on the right. Pass 1 stores the blue product, pass 2 multiplies in the orange one.
+
+```steps
+1 2 3 4 :: i=0 :: left product 1 × right product 24 = **24** :: o=1..3
+1 2 3 4 :: i=1 :: left product 1 × right product 12 = **12** :: b=0..0 o=2..3
+1 2 3 4 :: i=2 :: left product 2 × right product 4 = **8** :: b=0..1 o=3..3
+1 2 3 4 :: i=3 :: left product 6 × right product 1 = **6** :: b=0..2
+```
 
 
 ```java

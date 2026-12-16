@@ -109,7 +109,7 @@ Each cell is a node, and its 4 neighbours are its edges. When you find land, cou
 <!-- how-it-works -->
 **How it works, step by step**
 
-The grid, with each island given a letter. The outer loop finds A first, sinks all of A, and so on:
+The grid, with each island given a letter. The scan meets new land three times (A, then B, then C) and sinks each island completely, so the answer is 3:
 
 |  | c0 | c1 | c2 | c3 | c4 |
 |---|---|---|---|---|---|
@@ -117,15 +117,6 @@ The grid, with each island given a letter. The outer loop finds A first, sinks a
 | r1 | **A** | **A** | · | · | · |
 | r2 | · | · | **B** | · | · |
 | r3 | · | · | · | **C** | **C** |
-
-```mermaid
-flowchart LR
-    S["scan cell by cell"] --> L{"land '1'?"}
-    L -- no --> S
-    L -- yes --> C["count++"] --> K["sink: turn it and all touching land into '0'"] --> S
-```
-
-Three times the scan meets new land, so the answer is 3.
 
 
 ```java

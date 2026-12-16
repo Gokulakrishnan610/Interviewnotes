@@ -8,17 +8,18 @@ Push each opening bracket. A closing bracket must match the one on top.
 <!-- how-it-works -->
 **How it works, step by step**
 
-`"{[()]}"`. Opening brackets push the closer we expect; a closing bracket must match the top:
+`"{[()]}"`. An opening bracket pushes the closer we expect; a closing bracket must match the top:
 
-| char | Action | Stack (top on the right) |
-|---|---|---|
-| { | opening: push the expected '}' | `}` |
-| [ | opening: push the expected ']' | `} ]` |
-| ( | opening: push the expected ')' | `} ] )` |
-| ) | closing: pop ')', matches | `} ]` |
-| ] | closing: pop ']', matches | `}` |
-| } | closing: pop '}', matches | (empty) |
-| (end) | stack empty → valid |  |
+Green = characters already handled.
+
+```steps
+{ [ ( ) ] } :: i=0 :: '{' opens: push '}'. Stack (top on the right): `}` :: g=0..0
+{ [ ( ) ] } :: i=1 :: '[' opens: push ']'. Stack (top on the right): `} ]` :: g=0..1
+{ [ ( ) ] } :: i=2 :: '(' opens: push ')'. Stack (top on the right): `} ] )` :: g=0..2
+{ [ ( ) ] } :: i=3 :: ')' closes: pop ')', it matches. Stack (top on the right): `} ]` :: g=0..3
+{ [ ( ) ] } :: i=4 :: ']' closes: pop ']', it matches. Stack (top on the right): `}` :: g=0..4
+{ [ ( ) ] } :: i=5 :: '}' closes: pop '}', it matches. Stack (top on the right): empty → **valid** :: g=0..5
+```
 
 
 ```java
@@ -67,23 +68,17 @@ a = [4 5 2 10]
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    e4((4)) -- "next greater" --> e5((5))
-    e5 -- "next greater" --> e10((10))
-    e2((2)) -- "next greater" --> e10
-    e10 -.-> none(["none: −1"])
+`a = {4, 5, 2, 10}`:
+
+Blue = still waiting in the stack, green = answer found.
+
+```steps
+4 5 2 10 :: i=0 :: Nothing smaller waiting. Waiting: 4 :: b=0
+4 5 2 10 :: i=1 :: next(4) = 5. Waiting: 5 :: g=0 b=1
+4 5 2 10 :: i=2 :: Nothing smaller waiting. Waiting: 5 2 :: g=0 b=1,2
+4 5 2 10 :: i=3 :: next(2) = 10, next(5) = 10. Waiting: 10 :: g=0,1,2 b=3
+4 5 2 10 ::  :: End: 10 is still waiting, so its answer is −1. Result `[5, 10, 10, -1]` :: g=0,1,2 r=3
 ```
-
-The stack holds numbers still waiting for an answer, and the values in it always decrease from bottom to top:
-
-| i | a[i] | Pops (answers found) | Stack values (top on the right) |
-|---|---|---|---|
-| 0 | 4 | – | `4` |
-| 1 | 5 | next(4) = 5 | `5` |
-| 2 | 2 | – | `5 2` |
-| 3 | 10 | next(2) = 10, next(5) = 10 | `10` |
-| (end) |  | still waiting → −1: 10 |  |
 
 
 ```java

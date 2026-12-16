@@ -68,6 +68,22 @@ main details { margin: .6em 0 1.6em; }
 main summary { padding: 8px 0; color: var(--accent); cursor: pointer; }
 .diagram { margin: 1em 0; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; text-align: center; }
 .diagram svg { height: auto; }
+.steps { margin: 1em 0; padding: 2px 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.step { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 18px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.step:last-child { border-bottom: 0; }
+.arr { display: flex; gap: 3px; }
+.col { display: flex; flex-direction: column; align-items: center; min-width: 34px; }
+.col small { font-size: 11px; color: var(--soft); line-height: 1.4; }
+.cell { display: block; min-width: 34px; padding: 6px 5px; text-align: center; border: 1.5px solid var(--soft); border-radius: 5px; font: 600 14px/1.2 ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+.cell.win { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+.cell.g { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.cell.r { background: #c62828; border-color: #c62828; color: #fff; }
+.cell.b { background: #1565c0; border-color: #1565c0; color: #fff; }
+.cell.o { background: #e65100; border-color: #e65100; color: #fff; }
+.cell.dim { opacity: .3; }
+.cell.ghost { border-style: dashed; opacity: .45; }
+.col em { min-height: 1.3em; font: 700 12px/1.25 ui-monospace, Menlo, Consolas, monospace; font-style: normal; color: var(--accent); text-align: center; }
+.step p { flex: 1 1 220px; margin: 4px 0 0; font-size: .92em; }
 .hljs-keyword, .hljs-literal, .hljs-built_in { color: var(--kw); } .hljs-string, .hljs-char { color: var(--str); }
 .hljs-number { color: var(--num); } .hljs-comment { color: var(--com); } .hljs-title, .hljs-type, .hljs-meta { color: var(--fn); }
 
@@ -184,6 +200,51 @@ async function drawDiagrams() {
   }
 }
 
+// A "steps" block draws an array as boxes with pointers under them, one line per step:
+//   cells :: L=0 R=5 :: note (markdown) :: win=1..3 g=0 r=4 b=2,3 o=5 dim=0..1 noindex
+function drawSteps(box, source) {
+  box.className = "steps";
+  const has = (spec, i) => !!spec && spec.split(",").some(part => {
+    const [a, b] = part.split("..");
+    return b === undefined ? +a === i : i >= +a && i <= +b;
+  });
+  for (const line of source.split("\n")) {
+    if (!line.trim()) continue;
+    const [cells = "", ptrs = "", note = "", opts = ""] = line.split("::").map(s => s.trim());
+    const values = cells ? cells.split(/\s+/) : [];
+    const at = {}, o = {};
+    for (const p of ptrs.split(/\s+/).filter(Boolean)) {
+      const k = p.lastIndexOf("=");
+      (at[+p.slice(k + 1)] ??= []).push(p.slice(0, k));
+    }
+    for (const p of opts.split(/\s+/).filter(Boolean)) {
+      const [k, v = "1"] = p.split("=");
+      o[k] = v;
+    }
+    const width = Math.max(values.length, ...Object.keys(at).map(k => +k + 1));
+    const step = document.createElement("div");
+    step.className = "step";
+    const arr = document.createElement("div");
+    arr.className = "arr";
+    for (let i = 0; i < width; i++) {
+      const cls = ["cell"];
+      if (i >= values.length) cls.push("ghost");
+      for (const k of ["win", "g", "r", "b", "o", "dim"]) if (has(o[k], i)) cls.push(k);
+      const v = i < values.length ? values[i] : "";
+      arr.insertAdjacentHTML("beforeend", `<div class="col"><small>${"noindex" in o ? "&nbsp;" : i}</small>` +
+        `<b class="${cls.join(" ")}">${html(v === "_" ? " " : v) || "&nbsp;"}</b>` +
+        `<em>${at[i] ? "↑<br>" + at[i].map(html).join("<br>") : ""}</em></div>`);
+    }
+    step.append(arr);
+    if (note) {
+      const p = document.createElement("p");
+      p.innerHTML = marked.parseInline(note);
+      step.append(p);
+    }
+    box.append(step);
+  }
+}
+
 function showPage() {
   const id = idFromAddress() || store.get("last", notes[0].id);
   current = indexOf[id] ?? 0;
@@ -195,6 +256,7 @@ function showPage() {
     const code = pre.querySelector("code"), source = code.textContent;
     const box = document.createElement("div");
     pre.replaceWith(box);
+    if (code.classList.contains("language-steps")) { drawSteps(box, source); return; }
     if (code.classList.contains("language-mermaid")) {
       box.className = "diagram";
       box.dataset.source = source;

@@ -17,12 +17,12 @@ For each `x`, ask: "Have I already seen `target - x`?"
 
 `a = {2, 7, 11, 15}`, target 26:
 
-| i | a[i] | Need 26 − a[i] | Seen (value→index) | Result |
-|---|---|---|---|---|
-| 0 | 2 | 24 | {} | not seen: store 2→0 |
-| 1 | 7 | 19 | {2→0} | not seen: store 7→1 |
-| 2 | 11 | 15 | {2→0, 7→1} | not seen: store 11→2 |
-| 3 | 15 | 11 | {2→0, 7→1, 11→2} | found at index 2: print 2 3 |
+```steps
+2 7 11 15 :: i=0 :: Need 26 − 2 = 24. Seen {}: not there. Store 2→0. :: dim=1..3
+2 7 11 15 :: i=1 :: Need 26 − 7 = 19. Seen {2→0}: not there. Store 7→1. :: dim=2..3
+2 7 11 15 :: i=2 :: Need 26 − 11 = 15. Seen {2→0, 7→1}: not there. Store 11→2. :: dim=3..3
+2 7 11 15 :: i=3 :: Need 26 − 15 = 11. Seen {2→0, 7→1, 11→2} has 11 at index 2 → print **2 3** :: g=2,3
+```
 
 
 ```java
@@ -164,15 +164,15 @@ Output:
 
 `a = {2, 2, 1, 1, 1, 2, 2}`:
 
-| x | Vote | Candidate | Votes |
-|---|---|---|---|
-| 2 | votes 0: new candidate +1 (same) | 2 | 1 |
-| 2 | +1 (same) | 2 | 2 |
-| 1 | −1 (different) | 2 | 1 |
-| 1 | −1 (different) | 2 | 0 |
-| 1 | votes 0: new candidate +1 (same) | 1 | 1 |
-| 2 | −1 (different) | 1 | 0 |
-| 2 | votes 0: new candidate +1 (same) | 2 | 1 |
+```steps
+2 2 1 1 1 2 2 :: i=0 :: votes 0, so 2 becomes the candidate. 2 is the candidate: votes +1 → candidate 2, votes 1 :: dim=1..6
+2 2 1 1 1 2 2 :: i=1 :: 2 is the candidate: votes +1 → candidate 2, votes 2 :: dim=2..6
+2 2 1 1 1 2 2 :: i=2 :: 1 is not the candidate: votes −1 → candidate 2, votes 1 :: dim=3..6
+2 2 1 1 1 2 2 :: i=3 :: 1 is not the candidate: votes −1 → candidate 2, votes 0 :: dim=4..6
+2 2 1 1 1 2 2 :: i=4 :: votes 0, so 1 becomes the candidate. 1 is the candidate: votes +1 → candidate 1, votes 1 :: dim=5..6
+2 2 1 1 1 2 2 :: i=5 :: 2 is not the candidate: votes −1 → candidate 1, votes 0 :: dim=6..6
+2 2 1 1 1 2 2 :: i=6 :: votes 0, so 2 becomes the candidate. 2 is the candidate: votes +1 → candidate 2, votes 1
+```
 
 
 ```java

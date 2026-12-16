@@ -30,24 +30,16 @@ while (left < right) {
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    S["sum = a[L] + a[R]"] --> C{compare with target}
-    C -- equal --> F["found: L++ and R--"]
-    C -- smaller --> L["L++ to get a bigger number"]
-    C -- bigger --> R["R-- to get a smaller number"]
+`a = {1, 3, 4, 6, 8, 11}`, target 10:
+
+```steps
+1 3 4 6 8 11 :: L=0 R=5 :: 1 + 11 = 12 > 10: too big, **R moves left** (smaller number).
+1 3 4 6 8 11 :: L=0 R=4 :: 1 + 8 = 9 < 10: too small, **L moves right** (bigger number).
+1 3 4 6 8 11 :: L=1 R=4 :: 3 + 8 = 11 > 10: too big, **R moves left** (smaller number).
+1 3 4 6 8 11 :: L=1 R=3 :: 3 + 6 = 9 < 10: too small, **L moves right** (bigger number).
+1 3 4 6 8 11 :: L=2 R=3 :: 4 + 6 = **10**: found, print it. Move both. :: g=2,3
+1 3 4 6 8 11 :: L=3 R=2 :: L has passed R: every pair has been considered. Stop. :: dim=0..5
 ```
-
-With `a = {1, 3, 4, 6, 8, 11}` and target 10 (L and R are shown next to the value they point at):
-
-| Pointers (L, R) | Sum (target 10) | Action |
-|---|---|---|
-| `1(L) 3 4 6 8 11(R)` | 1 + 11 = 12 | too big: R moves left |
-| `1(L) 3 4 6 8(R) 11` | 1 + 8 = 9 | too small: L moves right |
-| `1 3(L) 4 6 8(R) 11` | 3 + 8 = 11 | too big: R moves left |
-| `1 3(L) 4 6(R) 8 11` | 3 + 6 = 9 | too small: L moves right |
-| `1 3 4(L) 6(R) 8 11` | 4 + 6 = 10 | equal: print it, move both |
-| `1 3 4(R) 6(L) 8 11` |  | L has passed R: stop |
 
 
 ```java
@@ -82,17 +74,19 @@ Output:
 <!-- how-it-works -->
 **How it works, step by step**
 
-`a = {1, 1, 2, 2, 2, 3}`. Everything up to `slow` is the unique part.
+`a = {1, 1, 2, 2, 2, 3}`:
 
-| fast | a[fast] | Action | Array (S = slow, F = fast) |
-|---|---|---|---|
-| 1 | 1 | same as a[slow]: skip | `1(S) 1(F) 2 2 2 3` |
-| 2 | 2 | new value: slow → 1, copy 2 | `1 2(S) 2(F) 2 2 3` |
-| 3 | 2 | same as a[slow]: skip | `1 2(S) 2 2(F) 2 3` |
-| 4 | 2 | same as a[slow]: skip | `1 2(S) 2 2 2(F) 3` |
-| 5 | 3 | new value: slow → 2, copy 3 | `1 2 3(S) 2 2 3(F)` |
+Green = the unique part found so far.
 
-The answer is the first `slow + 1` elements: `1 2 3`.
+```steps
+1 1 2 2 2 3 :: slow=0 :: Start: `a[0]` is the first unique value. :: g=0
+1 1 2 2 2 3 :: slow=0 fast=1 :: `a[fast]` = 1 equals `a[slow]`: duplicate, skip. :: g=0..0
+1 2 2 2 2 3 :: slow=1 fast=2 :: `a[fast]` = 2 is new: slow moves to 1 and gets 2. :: g=0..1
+1 2 2 2 2 3 :: slow=1 fast=3 :: `a[fast]` = 2 equals `a[slow]`: duplicate, skip. :: g=0..1
+1 2 2 2 2 3 :: slow=1 fast=4 :: `a[fast]` = 2 equals `a[slow]`: duplicate, skip. :: g=0..1
+1 2 3 2 2 3 :: slow=2 fast=5 :: `a[fast]` = 3 is new: slow moves to 2 and gets 3. :: g=0..2
+1 2 3 2 2 3 :: slow=2 :: Done. The green part `0..2` is the answer: 1 2 3 :: g=0..2 dim=3..5
+```
 
 
 ```java
@@ -126,26 +120,20 @@ Choose two walls to hold the most water. `area = width × shorter wall`.
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    W["width = R − L"] --> A["area = width × shorter wall"]
-    A --> M{which wall is shorter?}
-    M -- "left" --> L["L++ : the short wall can't do better"]
-    M -- "right or equal" --> R["R--"]
-```
-
 `h = {1, 8, 6, 2, 5, 4, 8, 3, 7}`:
 
-| L (height) | R (height) | Width × shorter = area | Best | Move |
-|---|---|---|---|---|
-| 0 (1) | 8 (7) | 8 × 1 = 8 | 8 | L moves (shorter) |
-| 1 (8) | 8 (7) | 7 × 7 = 49 | 49 | R moves (shorter or equal) |
-| 1 (8) | 7 (3) | 6 × 3 = 18 | 49 | R moves (shorter or equal) |
-| 1 (8) | 6 (8) | 5 × 8 = 40 | 49 | R moves (shorter or equal) |
-| 1 (8) | 5 (4) | 4 × 4 = 16 | 49 | R moves (shorter or equal) |
-| 1 (8) | 4 (5) | 3 × 5 = 15 | 49 | R moves (shorter or equal) |
-| 1 (8) | 3 (2) | 2 × 2 = 4 | 49 | R moves (shorter or equal) |
-| 1 (8) | 2 (6) | 1 × 6 = 6 | 49 | R moves (shorter or equal) |
+The values are wall heights; the shaded part is the water between the two walls.
+
+```steps
+1 8 6 2 5 4 8 3 7 :: L=0 R=8 :: width 8 × shorter 1 = 8, best 8. The left wall is shorter: **L moves**. :: win=0..8
+1 8 6 2 5 4 8 3 7 :: L=1 R=8 :: width 7 × shorter 7 = 49, best 49. The right wall is shorter or equal: **R moves**. :: win=1..8
+1 8 6 2 5 4 8 3 7 :: L=1 R=7 :: width 6 × shorter 3 = 18, best 49. The right wall is shorter or equal: **R moves**. :: win=1..7
+1 8 6 2 5 4 8 3 7 :: L=1 R=6 :: width 5 × shorter 8 = 40, best 49. The right wall is shorter or equal: **R moves**. :: win=1..6
+1 8 6 2 5 4 8 3 7 :: L=1 R=5 :: width 4 × shorter 4 = 16, best 49. The right wall is shorter or equal: **R moves**. :: win=1..5
+1 8 6 2 5 4 8 3 7 :: L=1 R=4 :: width 3 × shorter 5 = 15, best 49. The right wall is shorter or equal: **R moves**. :: win=1..4
+1 8 6 2 5 4 8 3 7 :: L=1 R=3 :: width 2 × shorter 2 = 4, best 49. The right wall is shorter or equal: **R moves**. :: win=1..3
+1 8 6 2 5 4 8 3 7 :: L=1 R=2 :: width 1 × shorter 6 = 6, best 49. The right wall is shorter or equal: **R moves**. :: win=1..2
+```
 
 
 ```java
@@ -176,18 +164,20 @@ Sort, fix one number, then use two pointers for the other two. O(n³) becomes O(
 <!-- how-it-works -->
 **How it works, step by step**
 
-After sorting: `[-4, -1, -1, 0, 1, 2]`. Fix `i`, then two pointers on the rest looking for sum 0:
+After sorting: `[-4, -1, -1, 0, 1, 2]`. Fix `i`, then L and R look for a sum of 0:
 
-| First number | Pointers | Sum | Action |
-|---|---|---|---|
-| i=0 (-4) | `-4(i) -1(L) -1 0 1 2(R)` | -3 | too small: L++ |
-| i=0 (-4) | `-4(i) -1 -1(L) 0 1 2(R)` | -3 | too small: L++ |
-| i=0 (-4) | `-4(i) -1 -1 0(L) 1 2(R)` | -2 | too small: L++ |
-| i=0 (-4) | `-4(i) -1 -1 0 1(L) 2(R)` | -1 | too small: L++ |
-| i=1 (-1) | `-4 -1(i) -1(L) 0 1 2(R)` | 0 | found -1 -1 2; skip repeats, move both |
-| i=1 (-1) | `-4 -1(i) -1 0(L) 1(R) 2` | 0 | found -1 0 1; skip repeats, move both |
-| i=2 (-1) |  |  | same as previous first number: skip |
-| i=3 (0) | `-4 -1 -1 0(i) 1(L) 2(R)` | 3 | too big: R-- |
+Sorted array. Blue = the fixed first number `i`; L and R search the rest.
+
+```steps
+-4 -1 -1 0 1 2 :: i=0 L=1 R=5 :: -4 + -1 + 2 = -3 < 0: L moves right. :: b=0
+-4 -1 -1 0 1 2 :: i=0 L=2 R=5 :: -4 + -1 + 2 = -3 < 0: L moves right. :: b=0
+-4 -1 -1 0 1 2 :: i=0 L=3 R=5 :: -4 + 0 + 2 = -2 < 0: L moves right. :: b=0
+-4 -1 -1 0 1 2 :: i=0 L=4 R=5 :: -4 + 1 + 2 = -1 < 0: L moves right. :: b=0
+-4 -1 -1 0 1 2 :: i=1 L=2 R=5 :: -1 + -1 + 2 = **0**: print it, skip repeats, move both. :: g=1,2,5
+-4 -1 -1 0 1 2 :: i=1 L=3 R=4 :: -1 + 0 + 1 = **0**: print it, skip repeats, move both. :: g=1,3,4
+-4 -1 -1 0 1 2 :: i=2 :: `a[i]` = -1 is the same first number as before: skip it. :: dim=2
+-4 -1 -1 0 1 2 :: i=3 L=4 R=5 :: 0 + 1 + 2 = 3 > 0: R moves left. :: b=3
+```
 
 
 ```java
@@ -229,24 +219,19 @@ Output:
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    Z["0 .. lo−1 : all 0s"]:::ok --- O["lo .. mid−1 : all 1s"]:::a --- U["mid .. hi : not checked yet"] --- W["hi+1 .. end : all 2s"]:::b
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
-classDef a fill:#1565c0,color:#fff,stroke:#0d47a1
-classDef b fill:#ef6c00,color:#fff,stroke:#e65100
+`a = {2, 0, 2, 1, 1, 0}`:
+
+Green = 0s (before `lo`), blue = 1s (`lo` to `mid − 1`), orange = 2s (after `hi`), white = not checked yet.
+
+```steps
+2 0 2 1 1 0 :: lo=0 mid=0 hi=5 :: `a[mid]` = 2: swap with `hi`, hi--. mid stays: the value swapped in is not checked yet.
+0 0 2 1 1 2 :: lo=0 mid=0 hi=4 :: `a[mid]` = 0: swap with `lo`, then lo++ and mid++. :: o=5..5
+0 0 2 1 1 2 :: lo=1 mid=1 hi=4 :: `a[mid]` = 0: swap with `lo`, then lo++ and mid++. :: g=0..0 o=5..5
+0 0 2 1 1 2 :: lo=2 mid=2 hi=4 :: `a[mid]` = 2: swap with `hi`, hi--. mid stays: the value swapped in is not checked yet. :: g=0..1 o=5..5
+0 0 1 1 2 2 :: lo=2 mid=2 hi=3 :: `a[mid]` = 1: already in the middle part, mid++. :: g=0..1 o=4..5
+0 0 1 1 2 2 :: lo=2 mid=3 hi=3 :: `a[mid]` = 1: already in the middle part, mid++. :: g=0..1 b=2..2 o=4..5
+0 0 1 1 2 2 :: lo=2 mid=4 hi=3 :: mid has passed hi: nothing is left unchecked. Sorted. :: g=0..1 b=2..3 o=4..5
 ```
-
-The array is always split into these four parts. Each step shrinks the unchecked part by one.
-
-| Before (lo, mid, hi) | a[mid] | Action | After |
-|---|---|---|---|
-| `2(lo/mid) 0 2 1 1 0(hi)` | 2 | 2: swap with hi, hi-- (mid stays) | `[0, 0, 2, 1, 1, 2]` |
-| `0(lo/mid) 0 2 1 1(hi) 2` | 0 | 0: swap with lo, lo++ and mid++ | `[0, 0, 2, 1, 1, 2]` |
-| `0 0(lo/mid) 2 1 1(hi) 2` | 0 | 0: swap with lo, lo++ and mid++ | `[0, 0, 2, 1, 1, 2]` |
-| `0 0 2(lo/mid) 1 1(hi) 2` | 2 | 2: swap with hi, hi-- (mid stays) | `[0, 0, 1, 1, 2, 2]` |
-| `0 0 1(lo/mid) 1(hi) 2 2` | 1 | 1: already in the middle, mid++ | `[0, 0, 1, 1, 2, 2]` |
-| `0 0 1(lo) 1(mid/hi) 2 2` | 1 | 1: already in the middle, mid++ | `[0, 0, 1, 1, 2, 2]` |
 
 
 ```java

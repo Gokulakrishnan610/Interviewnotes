@@ -16,26 +16,20 @@ best     -2   1   1   4   4   5   6   6   6      answer 6 = [4 -1 2 1]
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    X["next number a[i]"] --> Q{"is current + a[i] bigger than a[i] alone?"}
-    Q -- yes --> E["extend: current = current + a[i]"]
-    Q -- "no, the old part is negative" --> S["start fresh: current = a[i]"]
-    E --> B["best = max(best, current)"]
-    S --> B
-```
+Shaded = the subarray that `current` is the sum of.
 
-| i | a[i] | Choice | Current | Best |
-|---|---|---|---|---|
-| 0 | -2 | start | -2 | -2 |
-| 1 | 1 | start fresh (extend -1, fresh 1) | 1 | 1 |
-| 2 | -3 | extend (extend -2, fresh -3) | -2 | 1 |
-| 3 | 4 | start fresh (extend 2, fresh 4) | 4 | 4 |
-| 4 | -1 | extend (extend 3, fresh -1) | 3 | 4 |
-| 5 | 2 | extend (extend 5, fresh 2) | 5 | 5 |
-| 6 | 1 | extend (extend 6, fresh 1) | 6 | 6 |
-| 7 | -5 | extend (extend 1, fresh -5) | 1 | 6 |
-| 8 | 4 | extend (extend 5, fresh 4) | 5 | 6 |
+```steps
+-2 1 -3 4 -1 2 1 -5 4 :: i=0 :: Start: current = -2, best = -2 :: win=0..0
+-2 1 -3 4 -1 2 1 -5 4 :: i=1 :: start fresh (the old part was negative): current = 1, best = 1 :: win=1..1
+-2 1 -3 4 -1 2 1 -5 4 :: i=2 :: extend: current = -2, best = 1 :: win=1..2
+-2 1 -3 4 -1 2 1 -5 4 :: i=3 :: start fresh (the old part was negative): current = 4, best = 4 :: win=3..3
+-2 1 -3 4 -1 2 1 -5 4 :: i=4 :: extend: current = 3, best = 4 :: win=3..4
+-2 1 -3 4 -1 2 1 -5 4 :: i=5 :: extend: current = 5, best = 5 :: win=3..5
+-2 1 -3 4 -1 2 1 -5 4 :: i=6 :: extend: current = 6, best = 6 :: win=3..6
+-2 1 -3 4 -1 2 1 -5 4 :: i=7 :: extend: current = 1, best = 6 :: win=3..7
+-2 1 -3 4 -1 2 1 -5 4 :: i=8 :: extend: current = 5, best = 6 :: win=3..8
+-2 1 -3 4 -1 2 1 -5 4 ::  :: Best subarray `[4, -1, 2, 1]` = **6** :: g=3..6
+```
 
 
 ```java
@@ -64,16 +58,18 @@ Remember the cheapest price so far. Try selling each day.
 <!-- how-it-works -->
 **How it works, step by step**
 
-`price = {7, 1, 5, 3, 6, 4}`: buy on the cheapest day so far, sell today:
+`price = {7, 1, 5, 3, 6, 4}`:
 
-| Day | Price | Cheapest so far | Profit if sold today | Best profit |
-|---|---|---|---|---|
-| 0 | 7 | 7 | 0 | 0 |
-| 1 | 1 | 1 | 0 | 0 |
-| 2 | 5 | 1 | 4 | 4 |
-| 3 | 3 | 1 | 2 | 4 |
-| 4 | 6 | 1 | 5 | 5 |
-| 5 | 4 | 1 | 3 | 5 |
+Blue = the cheapest day so far (the day to buy).
+
+```steps
+7 1 5 3 6 4 :: buy/today=0 :: Cheapest so far 7. Sell today at 7 → profit 0. Best 0. :: b=0 dim=1..5
+7 1 5 3 6 4 :: buy/today=1 :: Cheapest so far 1. Sell today at 1 → profit 0. Best 0. :: b=1 dim=2..5
+7 1 5 3 6 4 :: buy=1 today=2 :: Cheapest so far 1. Sell today at 5 → profit 4. Best 4. :: b=1 dim=3..5
+7 1 5 3 6 4 :: buy=1 today=3 :: Cheapest so far 1. Sell today at 3 → profit 2. Best 4. :: b=1 dim=4..5
+7 1 5 3 6 4 :: buy=1 today=4 :: Cheapest so far 1. Sell today at 6 → profit 5. Best 5. :: b=1 dim=5..5
+7 1 5 3 6 4 :: buy=1 today=5 :: Cheapest so far 1. Sell today at 4 → profit 3. Best 5. :: b=1
+```
 
 
 ```java

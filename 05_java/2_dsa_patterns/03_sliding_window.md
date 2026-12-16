@@ -22,20 +22,16 @@ Brute force adds k numbers for every start: O(n × k). The window needs only O(n
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    W1["2 1 5 → sum 8"] -->|"+1 −2"| W2["1 5 1 → sum 7"]
-    W2 -->|"+3 −1"| W3["5 1 3 → sum 9"]:::ok
-    W3 -->|"+2 −5"| W4["1 3 2 → sum 6"]
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
-```
+`a = {2, 1, 5, 1, 3, 2}`, k = 3:
 
-| Window | Elements | Change | Sum | Best |
-|---|---|---|---|---|
-| 0..2 | `[2, 1, 5]` | first window | 8 | 8 |
-| 1..3 | `[1, 5, 1]` | +1 −2 | 7 | 8 |
-| 2..4 | `[5, 1, 3]` | +3 −1 | 9 | 9 |
-| 3..5 | `[1, 3, 2]` | +2 −5 | 6 | 9 |
+Shaded = the window of 3.
+
+```steps
+2 1 5 1 3 2 :: start=0 end=2 :: First window: 2 + 1 + 5 = 8. best = 8 :: win=0..2
+2 1 5 1 3 2 :: start=1 end=3 :: Slide: add 1, remove 2 → sum 7. best = 8 :: win=1..3
+2 1 5 1 3 2 :: start=2 end=4 :: Slide: add 3, remove 1 → sum 9. best = 9 :: win=2..4 g=4
+2 1 5 1 3 2 :: start=3 end=5 :: Slide: add 2, remove 5 → sum 6. best = 9 :: win=3..5
+```
 
 
 ```java
@@ -81,25 +77,20 @@ For the **shortest** answer, update inside the `while` loop, which then runs whi
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    A["right++ : look at s[right]"] --> B{"already inside the window?"}
-    B -- yes --> C["remove s[left], left++"] --> B
-    B -- no --> D["add it, best = max(best, size)"] --> A
-```
-
 `s = "abcabcbb"`:
 
-| right | char | Removed from left | Window | Size | Best |
-|---|---|---|---|---|---|
-| 0 | a | – | "a" | 1 | 1 |
-| 1 | b | – | "ab" | 2 | 2 |
-| 2 | c | – | "abc" | 3 | 3 |
-| 3 | a | a | "bca" | 3 | 3 |
-| 4 | b | b | "cab" | 3 | 3 |
-| 5 | c | c | "abc" | 3 | 3 |
-| 6 | b | a, b | "cb" | 2 | 3 |
-| 7 | b | c, b | "b" | 1 | 3 |
+Shaded = the current window with no repeated letter.
+
+```steps
+a b c a b c b b :: left=0 right=0 :: 'a' is new. Window "a", size 1, best 1. :: win=0..0
+a b c a b c b b :: left=0 right=1 :: 'b' is new. Window "ab", size 2, best 2. :: win=0..1
+a b c a b c b b :: left=0 right=2 :: 'c' is new. Window "abc", size 3, best 3. :: win=0..2
+a b c a b c b b :: left=1 right=3 :: 'a' was already inside: removed 'a' from the left. Window "bca", size 3, best 3. :: win=1..3
+a b c a b c b b :: left=2 right=4 :: 'b' was already inside: removed 'b' from the left. Window "cab", size 3, best 3. :: win=2..4
+a b c a b c b b :: left=3 right=5 :: 'c' was already inside: removed 'c' from the left. Window "abc", size 3, best 3. :: win=3..5
+a b c a b c b b :: left=5 right=6 :: 'b' was already inside: removed 'a', 'b' from the left. Window "cb", size 2, best 3. :: win=5..6
+a b c a b c b b :: left=7 right=7 :: 'b' was already inside: removed 'c', 'b' from the left. Window "b", size 1, best 3. :: win=7..7
+```
 
 
 ```java
@@ -137,16 +128,20 @@ It looks like two loops, but `left` and `right` each move forward at most n time
 <!-- how-it-works -->
 **How it works, step by step**
 
-`a = {2, 3, 1, 2, 4, 3}`, target 7. Grow on the right; while the sum is big enough, record the length and shrink from the left:
+`a = {2, 3, 1, 2, 4, 3}`, target 7:
 
-| right | Add | While sum ≥ 7: record and shrink | Best length |
-|---|---|---|---|
-| 0 | 2 | sum 2 < 7: grow | – |
-| 1 | 3 | sum 5 < 7: grow | – |
-| 2 | 1 | sum 6 < 7: grow | – |
-| 3 | 2 | `[2, 3, 1, 2]` sum 8 ≥ 7, length 4, drop 2 | 4 |
-| 4 | 4 | `[3, 1, 2, 4]` sum 10 ≥ 7, length 4, drop 3; `[1, 2, 4]` sum 7 ≥ 7, length 3, drop 1 | 3 |
-| 5 | 3 | `[2, 4, 3]` sum 9 ≥ 7, length 3, drop 2; `[4, 3]` sum 7 ≥ 7, length 2, drop 4 | 2 |
+Shaded = the window. Green = the shortest window found (length 2: 4 + 3).
+
+```steps
+2 3 1 2 4 3 :: left=0 right=0 :: Add 2: sum 2 < 7, keep growing. :: win=0..0
+2 3 1 2 4 3 :: left=0 right=1 :: Add 3: sum 5 < 7, keep growing. :: win=0..1
+2 3 1 2 4 3 :: left=0 right=2 :: Add 1: sum 6 < 7, keep growing. :: win=0..2
+2 3 1 2 4 3 :: left=0 right=3 :: sum 8 ≥ 7: length 4, best 4. Drop 2 from the left. :: win=0..3
+2 3 1 2 4 3 :: left=1 right=4 :: sum 10 ≥ 7: length 4, best 4. Drop 3 from the left. :: win=1..4
+2 3 1 2 4 3 :: left=2 right=4 :: sum 7 ≥ 7: length 3, best 3. Drop 1 from the left. :: win=2..4
+2 3 1 2 4 3 :: left=3 right=5 :: sum 9 ≥ 7: length 3, best 3. Drop 2 from the left. :: win=3..5
+2 3 1 2 4 3 :: left=4 right=5 :: sum 7 ≥ 7: length 2, best 2. Drop 4 from the left. :: win=4..5 g=4..5
+```
 
 
 ```java
@@ -179,15 +174,17 @@ This works only when numbers are positive. With negatives, use a prefix sum (fil
 <!-- how-it-works -->
 **How it works, step by step**
 
-`s = "eceba"`, at most 2 different characters:
+`s = "eceba"`, at most 2 different letters:
 
-| right | char | Dropped (more than 2 kinds) | Window | Counts | Best |
-|---|---|---|---|---|---|
-| 0 | e | – | "e" | {e=1} | 1 |
-| 1 | c | – | "ec" | {e=1, c=1} | 2 |
-| 2 | e | – | "ece" | {e=2, c=1} | 3 |
-| 3 | b | e, c | "eb" | {e=1, b=1} | 3 |
-| 4 | a | e | "ba" | {b=1, a=1} | 3 |
+Shaded = the window with at most 2 different letters.
+
+```steps
+e c e b a :: left=0 right=0 :: Add 'e'. Counts {e=1}, size 1, best 1. :: win=0..0
+e c e b a :: left=0 right=1 :: Add 'c'. Counts {e=1, c=1}, size 2, best 2. :: win=0..1
+e c e b a :: left=0 right=2 :: Add 'e'. Counts {e=2, c=1}, size 3, best 3. :: win=0..2
+e c e b a :: left=2 right=3 :: Add 'b': 3 kinds, so drop 'e', 'c' from the left. Counts {e=1, b=1}, size 2, best 3. :: win=2..3
+e c e b a :: left=3 right=4 :: Add 'a': 3 kinds, so drop 'e' from the left. Counts {b=1, a=1}, size 2, best 3. :: win=3..4
+```
 
 
 ```java

@@ -10,16 +10,20 @@ When you find the target, **save it and keep searching** on one side.
 <!-- how-it-works -->
 **How it works, step by step**
 
-`a = {5, 7, 7, 8, 8, 8, 10}`, target 8. Two searches: one keeps going left after a hit, the other keeps going right:
+`a = {5, 7, 7, 8, 8, 8, 10}`, target 8. Two searches: after a hit, one keeps going left and the other keeps going right:
 
-| Search | mid | a[mid] | Action | Saved answer |
-|---|---|---|---|---|
-| first | 3 | 8 | found: save, go LEFT | 3 |
-| first | 1 | 7 | too small: l = mid + 1 | 3 |
-| first | 2 | 7 | too small: l = mid + 1 | 3 |
-| last | 3 | 8 | found: save, go RIGHT | 3 |
-| last | 5 | 8 | found: save, go RIGHT | 5 |
-| last | 6 | 10 | too big: r = mid − 1 | 5 |
+Faded boxes are outside the range still being searched.
+
+```steps
+5 7 7 8 8 8 10 :: l=0 mid=3 r=6 :: **First 8:** `a[mid]` = 8: save 3, keep looking left. :: g=3
+5 7 7 8 8 8 10 :: l=0 mid=1 r=2 :: **First 8:** `a[mid]` = 7 < 8: go right. :: dim=3,4,5,6
+5 7 7 8 8 8 10 :: l=2 mid=2 r=2 :: **First 8:** `a[mid]` = 7 < 8: go right. :: dim=0,1,3,4,5,6
+5 7 7 8 8 8 10 :: l=3 r=2 :: **First 8:** l > r, stop. Answer 3. :: g=3 dim=0,1,2,4,5,6
+5 7 7 8 8 8 10 :: l=0 mid=3 r=6 :: **Last 8:** `a[mid]` = 8: save 3, keep looking right. :: g=3
+5 7 7 8 8 8 10 :: l=4 mid=5 r=6 :: **Last 8:** `a[mid]` = 8: save 5, keep looking right. :: g=5 dim=0,1,2,3
+5 7 7 8 8 8 10 :: l=6 mid=6 r=6 :: **Last 8:** `a[mid]` = 10 > 8: go left. :: dim=0,1,2,3,4,5
+5 7 7 8 8 8 10 :: l=6 r=5 :: **Last 8:** l > r, stop. Answer 5. :: g=5 dim=0,1,2,3,4,6
+```
 
 
 ```java
@@ -58,30 +62,19 @@ Output:
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart TD
-    M{"a[mid] is the target?"} -- yes --> F[return mid]:::ok
-    M -- no --> S{"is the left half sorted? a[l] ≤ a[mid]"}
-    S -- yes --> L{"target between a[l] and a[mid]?"}
-    L -- yes --> L1["r = mid − 1 : search left"]
-    L -- no --> L2["l = mid + 1 : search right"]
-    S -- "no, so the right half is sorted" --> R{"target between a[mid] and a[r]?"}
-    R -- yes --> R1["l = mid + 1 : search right"]
-    R -- no --> R2["r = mid − 1 : search left"]
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
-```
-
 `a = {4, 5, 6, 7, 0, 1, 2}`:
 
-| Target | Range l..r | mid (value) | Sorted half | Action |
-|---|---|---|---|---|
-| 0 | 0..6 | 3 (7) | left `[4, 5, 6, 7]` | 0 is not inside: l = mid + 1 |
-| 0 | 4..6 | 5 (1) | left `[0, 1]` | 0 is inside: r = mid − 1 |
-| 0 | 4..4 | 4 (0) | – | a[mid] == target: return 4 |
-| 3 | 0..6 | 3 (7) | left `[4, 5, 6, 7]` | 3 is not inside: l = mid + 1 |
-| 3 | 4..6 | 5 (1) | left `[0, 1]` | 3 is not inside: l = mid + 1 |
-| 3 | 6..6 | 6 (2) | left `[2]` | 3 is not inside: l = mid + 1 |
-| 3 | 7..6 |  |  | l > r: return −1 |
+Shaded = the sorted half. Faded = already thrown away.
+
+```steps
+4 5 6 7 0 1 2 :: l=0 mid=3 r=6 :: **Target 0:** left half 4..7 is sorted. 0 is not in it → search right. :: win=0..3
+4 5 6 7 0 1 2 :: l=4 mid=5 r=6 :: **Target 0:** left half 0..1 is sorted. 0 is in it → search left. :: win=4..5 dim=0,1,2,3
+4 5 6 7 0 1 2 :: l=4 mid=4 r=4 :: **Target 0:** `a[mid]` = 0, found at 4. :: g=4 dim=0,1,2,3,5,6
+4 5 6 7 0 1 2 :: l=0 mid=3 r=6 :: **Target 3:** left half 4..7 is sorted. 3 is not in it → search right. :: win=0..3
+4 5 6 7 0 1 2 :: l=4 mid=5 r=6 :: **Target 3:** left half 0..1 is sorted. 3 is not in it → search right. :: win=4..5 dim=0,1,2,3
+4 5 6 7 0 1 2 :: l=6 mid=6 r=6 :: **Target 3:** left half 2..2 is sorted. 3 is not in it → search right. :: win=6..6 dim=0,1,2,3,4,5
+4 5 6 7 0 1 2 :: l=7 r=6 :: **Target 3:** l > r: not found, −1. :: dim=0..6
+```
 
 
 ```java
@@ -129,22 +122,17 @@ works?   no no no yes yes yes
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    s1["speed 1 : 27 h"]:::bad --> s2["speed 2 : 15 h"]:::bad --> s3["speed 3 : 10 h"]:::bad --> s4["speed 4 : 8 h"]:::ok --> s5["speed 5 : 8 h"]:::ok --> s6["speed 6 : 6 h"]:::ok
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
-classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
+Binary search over the speeds, not over the piles `{3, 6, 7, 11}`:
+
+The boxes are speeds 1 to 11. Green = finishes in 8 hours, red = too slow.
+
+```steps
+1 2 3 4 5 6 7 8 9 10 11 :: l=0 mid=5 r=10 :: Speed 6: 1 + 1 + 2 + 2 = 6 hours → works, try slower: r = mid :: g=5 noindex
+1 2 3 4 5 6 7 8 9 10 11 :: l=0 mid=2 r=5 :: Speed 3: 1 + 2 + 3 + 4 = 10 hours → too slow: l = mid + 1 :: r=2 dim=6,7,8,9,10 noindex
+1 2 3 4 5 6 7 8 9 10 11 :: l=3 mid=4 r=5 :: Speed 5: 1 + 2 + 2 + 3 = 8 hours → works, try slower: r = mid :: g=4 dim=0,1,2,6,7,8,9,10 noindex
+1 2 3 4 5 6 7 8 9 10 11 :: l=3 mid=3 r=4 :: Speed 4: 1 + 2 + 2 + 3 = 8 hours → works, try slower: r = mid :: g=3 dim=0,1,2,5,6,7,8,9,10 noindex
+1 2 3 4 5 6 7 8 9 10 11 :: l=r=3 :: l = r = **4**: the smallest speed that works. :: g=3 dim=0,1,2,4,5,6,7,8,9,10 noindex
 ```
-
-Red speeds are too slow for 8 hours, green ones work. Binary search finds the first green one without trying them all:
-
-| Range l..r | Speed mid | Hours for piles 3, 6, 7, 11 | ≤ 8? | Action |
-|---|---|---|---|---|
-| 1..11 | 6 | 1 + 1 + 2 + 2 = 6 | yes | r = mid |
-| 1..6 | 3 | 1 + 2 + 3 + 4 = 10 | no | l = mid + 1 |
-| 4..6 | 5 | 1 + 2 + 2 + 3 = 8 | yes | r = mid |
-| 4..5 | 4 | 1 + 2 + 2 + 3 = 8 | yes | r = mid |
-| 4..4 |  |  |  | l == r: answer 4 |
 
 
 ```java

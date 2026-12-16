@@ -22,23 +22,18 @@ top = 5 = 2nd largest
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    IN["numbers arrive: 3 2 1 5 6 4"] --> H{{"min-heap, at most 2 inside"}}
-    H -- "too many: remove the smallest" --> OUT["thrown away: 1, 2, 3, 4"]:::bad
-    H -- "stays" --> TOP["5 and 6 : top 5 is the 2nd largest"]:::ok
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
-classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
-```
+`a = {3, 2, 1, 5, 6, 4}`, k = 2:
 
-| Add | Size > 2? | Heap (sorted for reading) | Top (smallest) |
-|---|---|---|---|
-| 3 | size ≤ 2: keep | `[3]` | 3 |
-| 2 | size ≤ 2: keep | `[2, 3]` | 2 |
-| 1 | remove smallest 1 | `[2, 3]` | 2 |
-| 5 | remove smallest 2 | `[3, 5]` | 3 |
-| 6 | remove smallest 3 | `[5, 6]` | 5 |
-| 4 | remove smallest 4 | `[5, 6]` | 5 |
+Green = inside the heap, faded = thrown away. The top of the heap (smallest green) is the answer.
+
+```steps
+3 2 1 5 6 4 :: i=0 :: Add 3. Heap [3], top 3 :: g=0
+3 2 1 5 6 4 :: i=1 :: Add 2. Heap [2, 3], top 2 :: g=0,1
+3 2 1 5 6 4 :: i=2 :: Add 1. 3 inside, remove the smallest: 1. Heap [2, 3], top 2 :: g=0,1 dim=2
+3 2 1 5 6 4 :: i=3 :: Add 5. 3 inside, remove the smallest: 2. Heap [3, 5], top 3 :: g=0,3 dim=1,2
+3 2 1 5 6 4 :: i=4 :: Add 6. 3 inside, remove the smallest: 3. Heap [5, 6], top 5 :: g=3,4 dim=0,1,2
+3 2 1 5 6 4 :: i=5 :: Add 4. 3 inside, remove the smallest: 4. Heap [5, 6], top 5 :: g=3,4 dim=0,1,2,5
+```
 
 
 ```java
@@ -70,22 +65,14 @@ Count with a HashMap, then keep k in a heap ordered by count.
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    A["1 1 1 2 2 3"] --> C["counts: 1 → 3, 2 → 2, 3 → 1"]
-    C --> H{{"min-heap by count, at most 2 inside"}}
-    H -- "removed: least frequent" --> X["3"]:::bad
-    H -- "kept" --> K["2 then 1"]:::ok
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
-classDef bad fill:#b71c1c,color:#fff,stroke:#7f0000
-```
-
 | Add | Heap (lowest count on top) | Action |
 |---|---|---|
 | 1 (count 3) | 1 | size ≤ 2: keep |
 | 2 (count 2) | 2, 1 | size ≤ 2: keep |
 | 3 (count 1) | 3, 2, 1 | size 3 > 2: remove the top, 3 |
 | (end) | 2, 1 | poll prints 2 then 1 (least frequent first) |
+
+Counts first: 1 → 3 times, 2 → 2 times, 3 → 1 time.
 
 
 ```java
@@ -122,14 +109,7 @@ Keep the front element of each array in a heap. Take the smallest, then add the 
 <!-- how-it-works -->
 **How it works, step by step**
 
-```mermaid
-flowchart LR
-    A0["array 0: 1 4 7"] --> H{{"heap: the front value of each array"}}
-    A1["array 1: 2 5"] --> H
-    A2["array 2: 3 6 8"] --> H
-    H -- "take the smallest, then push the next value of the same array" --> O["1 2 3 4 5 6 7 8"]:::ok
-classDef ok fill:#2e7d32,color:#fff,stroke:#1b5e20
-```
+Arrays `{1, 4, 7}`, `{2, 5}`, `{3, 6, 8}`. The heap always holds the front value of each array:
 
 | Take smallest | Then | Heap values | Output so far |
 |---|---|---|---|
