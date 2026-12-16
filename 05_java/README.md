@@ -97,4 +97,7 @@ Use a separate folder for each OOP program, because several of them reuse class 
 ## Part 4: Java interview questions (`4_java_interview/`)
 How Java works inside and what interviewers ask: JVM and memory, String pool, collections internals, exceptions, multithreading and concurrency, garbage collection, Java 8+, output questions, scenario questions and 100 rapid-fire answers. Start at the [overview](4_java_interview/README.md).
 
+## Part 5: Java methods reference (`5_java_methods_reference/`)
+Every method of Arrays, String, StringBuilder, StringBuffer, Character, Integer, Math and every collection (ArrayList, LinkedList, HashSet, TreeSet, HashMap, TreeMap, PriorityQueue, ArrayDeque, ...), one page per class, each with a syntax example and its real output. Start at the [overview](5_java_methods_reference/README.md).
+
 **Next:** [Low-level design: design patterns](../06_lld_design_patterns/README.md), ten patterns with diagrams and runnable code.

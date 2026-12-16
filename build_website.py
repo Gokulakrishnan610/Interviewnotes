@@ -18,6 +18,7 @@ SECTIONS = [
     ("Java", "DSA patterns", "05_java/2_dsa_patterns", True),
     ("Java", "OOP", "05_java/3_oops", True),
     ("Java", "Java interview questions", "05_java/4_java_interview", True),
+    ("Java", "Methods reference", "05_java/5_java_methods_reference", True),
     ("Low-level design", "Design patterns", "06_lld_design_patterns", True),
     ("Database", "SQL basics", "03_sql_basics", True),
     ("Database", "Database concepts", "04_database_questions", True),

@@ -139,3 +139,5 @@ true false
 1. **How many objects does `new String("hi")` create?** Up to two: one in the pool (if it isn't there already) and one on the heap.
 2. **What does `intern()` do?** It returns the pool version of the String.
 3. **StringBuilder vs StringBuffer?** StringBuffer is synchronized, so it is thread-safe but slower.
+
+**Full reference:** Every String, StringBuilder and StringBuffer method with examples: [String](../5_java_methods_reference/02_string.md), [StringBuilder](../5_java_methods_reference/03_stringbuilder.md), [StringBuffer](../5_java_methods_reference/04_stringbuffer.md).

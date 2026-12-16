@@ -235,3 +235,5 @@ Output:
 ## Try yourself
 1. Remove duplicates from an array but keep the order. *(LinkedHashSet)*
 2. Find the first repeating number in `{1, 5, 3, 4, 3, 5}`. *(The first value whose second copy appears. Answer: 3)*
+
+**Full reference:** Every method of every collection, one page per class: [Collections methods reference](../5_java_methods_reference/06_collections_overview.md).

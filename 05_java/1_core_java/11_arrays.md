@@ -141,3 +141,5 @@ Output:
 1. Count the even and odd numbers in an array.
 2. Check whether an array is sorted. *(Compare `a[i]` with `a[i + 1]`, up to `length - 1`.)*
 3. Insert a value at a given position in an array. *(Create an array one size bigger.)*
+
+**Full reference:** Every `Arrays` method with examples: [Arrays methods reference](../5_java_methods_reference/01_arrays.md).
