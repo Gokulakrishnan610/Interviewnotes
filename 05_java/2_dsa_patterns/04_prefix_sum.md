@@ -194,3 +194,6 @@ Output:
 ## Try yourself
 1. Longest subarray with an equal number of 0s and 1s. *(Change 0 to -1 and find the longest subarray with sum 0. For `{0,1,0,1,1}` the answer is 4)*
 2. Is there a subarray with sum 0 in `{4, 2, -3, 1, 6}`? *(A repeated running total means yes.)*
+
+<!-- practice-link -->
+**Next:** [Prefix Sum: practice questions](04_prefix_sum_practice.md), 12 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

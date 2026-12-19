@@ -287,3 +287,6 @@ When edges have **different costs**, BFS no longer gives the shortest path. Use 
 1. Count the separate groups in a friends network.
 2. Rotten oranges: how many minutes until all are rotten? *(BFS from all rotten ones together.)*
 3. Flood fill: change the colour of a connected area.
+
+<!-- practice-link -->
+**Next:** [Graphs and Grids: practice questions](13_graphs_practice.md), 19 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

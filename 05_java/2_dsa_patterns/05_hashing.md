@@ -201,3 +201,6 @@ If a majority isn't guaranteed, count the candidate once more to confirm.
 1. Find the common elements of two unsorted arrays.
 2. Are `"egg"` and `"add"` the same shape (isomorphic)? *(Map letters both ways. Answer: yes)*
 3. Find the first non-repeating number in an array.
+
+<!-- practice-link -->
+**Next:** [Hashing: practice questions](05_hashing_practice.md), 15 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

@@ -152,3 +152,6 @@ Output:
 ## Try yourself
 1. Find the k points closest to (0, 0).
 2. Join ropes `{4, 3, 2, 6}` at the lowest cost, where joining costs the sum of the two lengths. *(Always join the two smallest. Answer: 29)*
+
+<!-- practice-link -->
+**Next:** [Heap and Top K: practice questions](10_heap_top_k_practice.md), 13 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

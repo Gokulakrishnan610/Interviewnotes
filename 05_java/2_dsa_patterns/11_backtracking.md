@@ -269,3 +269,6 @@ Q . . .
 1. Generate all valid bracket strings for n = 3. *(Add `(` if open < n, add `)` if close < open. There are 5)*
 2. Letter combinations of a phone number `"23"`. *(9 answers)*
 3. Find a path through a maze.
+
+<!-- practice-link -->
+**Next:** [Backtracking: practice questions](11_backtracking_practice.md), 14 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

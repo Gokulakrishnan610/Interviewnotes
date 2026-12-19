@@ -359,3 +359,6 @@ Output:
 1. Remove the n-th node from the end in one pass.
 2. Reorder `1 2 3 4 5` into `1 5 2 4 3`.
 3. Reverse the list in groups of k.
+
+<!-- practice-link -->
+**Next:** [Linked List and Fast/Slow Pointers: practice questions](08_linked_list_fast_slow_practice.md), 17 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

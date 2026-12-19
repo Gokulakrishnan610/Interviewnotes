@@ -204,3 +204,6 @@ Output:
 1. Find where 6 should be inserted in `{1, 3, 5, 7}`. *(Answer: index 3)*
 2. Find the smallest element in a rotated sorted array.
 3. Find any peak element (bigger than its neighbours) in O(log n).
+
+<!-- practice-link -->
+**Next:** [Binary Search: practice questions](06_binary_search_practice.md), 15 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

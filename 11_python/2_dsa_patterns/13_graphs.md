@@ -343,3 +343,6 @@ Output:
 1. Detect a cycle in a directed graph with DFS (colours: white, grey, black).
 2. Clone a graph.
 3. Word ladder: fewest one-letter changes from `hit` to `cog`.
+
+<!-- practice-link -->
+**Next:** [Graphs and Grids: practice questions](13_graphs_practice.md), 19 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

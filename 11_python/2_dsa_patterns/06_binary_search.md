@@ -285,3 +285,6 @@ Output:
 1. Count how many times a number appears in a sorted list (O(log n)).
 2. Search in a 2D matrix whose rows continue each other (treat it as one sorted list).
 3. Minimum days to make m bouquets.
+
+<!-- practice-link -->
+**Next:** [Binary Search: practice questions](06_binary_search_practice.md), 15 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

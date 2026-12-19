@@ -220,3 +220,6 @@ Output:
 1. Average of every window of size k.
 2. Longest run of 1s if you may flip at most 2 zeros: `{1,1,1,0,0,0,1,1,1,1,0}`. *(Answer: 6. Rule: zeros in the window ≤ 2)*
 3. Does `"eidbaooo"` contain a rearrangement of `"ab"`? *(Fixed window of 2 with letter counts. Answer: yes)*
+
+<!-- practice-link -->
+**Next:** [Sliding Window: practice questions](03_sliding_window_practice.md), 13 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

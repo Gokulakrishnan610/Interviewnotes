@@ -213,3 +213,6 @@ Output:
 1. Sort a nearly sorted list where each item is at most k places away.
 2. Task scheduler: the least time to run tasks with a cooldown n.
 3. Reorganise a string so no two neighbours are equal (max-heap of counts).
+
+<!-- practice-link -->
+**Next:** [Heap and Top K: practice questions](10_heap_top_k_practice.md), 13 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

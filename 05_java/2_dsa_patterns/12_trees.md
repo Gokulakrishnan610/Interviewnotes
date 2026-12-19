@@ -278,3 +278,6 @@ Output:
 2. Mirror a tree. *(Swap left and right at every node.)*
 3. Left view of a tree. *(The first node of each level.)*
 4. Find the diameter. *(At each node: left height + right height.)*
+
+<!-- practice-link -->
+**Next:** [Trees: practice questions](12_trees_practice.md), 21 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

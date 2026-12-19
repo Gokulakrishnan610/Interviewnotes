@@ -354,3 +354,6 @@ Output:
 2. k-th smallest element in a BST (inorder, stop at k).
 3. Zig-zag level order.
 4. Convert a sorted list into a balanced BST.
+
+<!-- practice-link -->
+**Next:** [Trees: practice questions](12_trees_practice.md), 21 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

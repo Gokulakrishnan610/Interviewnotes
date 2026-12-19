@@ -277,3 +277,6 @@ Output:
 1. Longest run of 1s if you may flip at most k zeros.
 2. Count the subarrays of size k with an average ≥ a threshold.
 3. Smallest window of a string that contains all characters of another string.
+
+<!-- practice-link -->
+**Next:** [Sliding Window: practice questions](03_sliding_window_practice.md), 13 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

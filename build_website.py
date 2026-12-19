@@ -26,14 +26,17 @@ SECTIONS = [
     ("JavaScript and React", "JavaScript questions", "09_javascript", True),
     ("JavaScript and React", "React questions", "10_react", True),
     ("Low-level design", "Design patterns", "06_lld_design_patterns", True),
+    ("Low-level design", "Design patterns in Python", "11_python/4_lld_design_patterns", True),
     ("Database", "SQL basics", "03_sql_basics", True),
     ("Database", "Database concepts", "04_database_questions", True),
     ("CS fundamentals", "OS, networks, web, SE", "07_cs_fundamentals", True),
     ("HR interview", "Self-intro and HR questions", "08_hr_interview", True),
     ("Projects", "MVC student app", "01_mvc_crud_student", True),
     ("Projects", "Parking lot design", "02_lld_parking_lot", True),
+    ("Projects", "Python MVC student app", "11_python/5_projects/1_mvc_student_app", True),
+    ("Projects", "Python parking lot design", "11_python/5_projects/2_lld_parking_lot", True),
 ]
-LANGUAGES = {".java": "java", ".sql": "sql"}
+LANGUAGES = {".java": "java", ".sql": "sql", ".py": "python"}
 
 
 def make_page(path):

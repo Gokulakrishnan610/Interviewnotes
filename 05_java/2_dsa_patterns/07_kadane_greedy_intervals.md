@@ -200,3 +200,6 @@ Output:
 ## Try yourself
 1. Jump game: can you reach the end of `{2, 3, 1, 1, 4}`, where each value is the longest jump from there? *(Track the farthest index. Answer: yes)*
 2. Stock profit when you may buy and sell many times. *(Add every rise. For `{7,1,5,3,6,4}` the answer is 7)*
+
+<!-- practice-link -->
+**Next:** [Kadane, Greedy and Intervals: practice questions](07_kadane_greedy_intervals_practice.md), 16 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

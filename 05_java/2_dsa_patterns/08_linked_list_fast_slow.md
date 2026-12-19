@@ -254,3 +254,6 @@ Output:
 1. Remove the n-th node from the end. *(Move `fast` n steps first, then move both together.)*
 2. Check whether a linked list is a palindrome. *(Find the middle, reverse the second half, compare.)*
 3. Find where a cycle starts. *(After they meet, move one pointer to the head and move both 1 step at a time.)*
+
+<!-- practice-link -->
+**Next:** [Linked List and Fast/Slow Pointers: practice questions](08_linked_list_fast_slow_practice.md), 17 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

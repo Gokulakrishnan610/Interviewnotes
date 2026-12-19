@@ -268,3 +268,6 @@ accaccacc
 1. Next smaller element to the left.
 2. Remove k digits to make the smallest number.
 3. Simplify a Unix path like `/a/./b/../../c/`.
+
+<!-- practice-link -->
+**Next:** [Stack and Monotonic Stack: practice questions](09_stack_and_monotonic_stack_practice.md), 17 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

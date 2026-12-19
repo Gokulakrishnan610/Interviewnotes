@@ -220,3 +220,6 @@ Output:
 1. Build a queue using two stacks.
 2. Daily temperatures: how many days until it gets warmer? *(Next greater element, but store the difference of indexes.)*
 3. Remove neighbouring duplicates: `"abbaca"` → `"ca"`.
+
+<!-- practice-link -->
+**Next:** [Stack and Monotonic Stack: practice questions](09_stack_and_monotonic_stack_practice.md), 17 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

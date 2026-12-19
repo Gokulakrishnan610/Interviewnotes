@@ -309,3 +309,6 @@ nolemonnomelon
 1. Squares of a sorted list in sorted order: `[-4, -1, 0, 3, 10]`. *(The biggest square is at one of the ends. Answer: 0 1 9 16 100)*
 2. Move all zeros to the end, keeping the order of the others (same-direction pointers).
 3. Trapping rain water for `[0,1,0,2,1,0,1,3,2,1,2,1]`. *(Answer: 6)*
+
+<!-- practice-link -->
+**Next:** [Two Pointers: practice questions](02_two_pointers_practice.md), 16 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

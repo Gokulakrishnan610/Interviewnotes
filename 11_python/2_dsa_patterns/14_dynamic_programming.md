@@ -374,3 +374,6 @@ True
 2. Maximum sum of non-adjacent elements in a circle (house robber II).
 3. Word break: can a string be split into dictionary words?
 4. Minimum path sum in a grid.
+
+<!-- practice-link -->
+**Next:** [Dynamic Programming: practice questions](14_dynamic_programming_practice.md), 23 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

@@ -2,7 +2,7 @@
 
 At Zoho (and many other companies) the coding rounds say **"any language"**. Python lets you write the same solution in about half the lines of Java: no class, no `main`, no types, no `Scanner`. This guide takes you from zero to exam-ready, A to Z.
 
-Read the parts in order: **Core Python → DSA patterns → Interview questions**.
+Read the parts in order: **Core Python → DSA patterns → Interview questions → LLD → Projects**.
 
 ```mermaid
 flowchart LR
@@ -59,7 +59,7 @@ The built-in functions and the math module come first, because every later page 
 | 28 | [Exceptions and files](1_core_python/28_exceptions_and_files.md) | try-except-else-finally, custom errors, reading files |
 
 ## Part 2: DSA patterns (`2_dsa_patterns/`)
-The same problems and data as the Java DSA pages, solved in Python, with step-by-step pictures.
+The same problems and data as the Java DSA pages, solved in Python, with step-by-step pictures. **After every topic comes a practice page**: LeetCode problems in three levels (service companies such as Infosys and Accenture, Zoho level, and product companies such as Google and Amazon), each with a link, its difficulty and a hint.
 
 | # | File | Example problems |
 |---|---|---|
@@ -83,6 +83,15 @@ The same problems and data as the Java DSA pages, solved in Python, with step-by
 ## Part 3: Python interview questions (`3_python_interview/`)
 How Python works inside and what interviewers ask: memory and GC, list/dict internals, decorators and generators, OOP and MRO, the GIL and concurrency, 25 output questions and 80 rapid-fire answers. Start at the [overview](3_python_interview/README.md).
 
+## Part 4: Low-level design in Python (`4_lld_design_patterns/`)
+The ten design patterns (Factory, Singleton, Builder, Prototype, Adapter, Decorator, Facade, Strategy, Observer, State), each with the classic class version and the shorter Pythonic version, plus a comparison page with an LLD answer template. Start at the [overview](4_lld_design_patterns/README.md).
+
+## Part 5: Projects (`5_projects/`)
+| Project | What it shows |
+|---|---|
+| [Student app (MVC + SQLite)](5_projects/1_mvc_student_app/README.md) | Model, View, Controller and a DAO; full CRUD with `sqlite3`; nothing to install |
+| [Parking lot (LLD)](5_projects/2_lld_parking_lot/README.md) | Classes, enum, dataclass, Factory and Strategy patterns; the classic LLD question |
+
 ## Suggested plan (about 3 weeks, 2–3 hours a day)
 
 | Days | Study | You are ready to move on when |
@@ -94,5 +103,6 @@ How Python works inside and what interviewers ask: memory and GC, list/dict inte
 | 9–17 | DSA 01–14, about two patterns a day | You can name the pattern from the clue |
 | 18–19 | DSA 16 (Zoho-style) | Each problem in under 20 minutes |
 | 20–21 | Interview 01–07 | You can answer the rapid-fire list out loud |
+| 22–25 | LLD 01–11 and both projects | You can explain each project in 60 seconds and name the patterns |
 
 **Coming from Java?** The [Java guide](../05_java/README.md) has the same DSA problems in Java, so you can compare the two side by side.

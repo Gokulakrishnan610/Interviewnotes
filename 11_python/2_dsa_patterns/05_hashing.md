@@ -253,3 +253,6 @@ True False
 1. Find all pairs with a given difference k.
 2. Check whether two strings are anagrams with one `Counter` comparison.
 3. Longest substring with all distinct characters (combine with [sliding window](03_sliding_window.md)).
+
+<!-- practice-link -->
+**Next:** [Hashing: practice questions](05_hashing_practice.md), 15 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

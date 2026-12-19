@@ -319,3 +319,6 @@ Output:
 1. Count the paths in a 3 × 3 grid moving only right or down. *(`dp[i][j] = dp[i-1][j] + dp[i][j-1]`. Answer: 6)*
 2. Can `{1, 5, 11, 5}` be split into two parts with equal sums? *(Knapsack with target = half of the total. Answer: yes)*
 3. Number of ways to make 5 using coins `{1, 2, 5}`. *(Answer: 4)*
+
+<!-- practice-link -->
+**Next:** [Dynamic Programming: practice questions](14_dynamic_programming_practice.md), 23 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

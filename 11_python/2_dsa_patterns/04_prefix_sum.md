@@ -233,3 +233,6 @@ Output:
 1. Count subarrays whose sum is divisible by k. *(Store running sum % k.)*
 2. Running average of a stream of numbers.
 3. Range additions: add v to a[l..r] for many queries, then print the list. *(Difference array.)*
+
+<!-- practice-link -->
+**Next:** [Prefix Sum: practice questions](04_prefix_sum_practice.md), 12 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

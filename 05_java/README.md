@@ -68,6 +68,8 @@ Use a separate folder for each OOP program, because several of them reuse class 
 | 14 | [Dynamic programming](2_dsa_patterns/14_dynamic_programming.md) | Coin change, knapsack, LCS |
 | 15 | [Practice list](2_dsa_patterns/15_practice_list.md) | What to solve on LeetCode |
 
+After every topic (02–14) there is a **practice questions** page: LeetCode problems in three levels (Infosys/Accenture, Zoho, Google/Amazon), each with a link, its difficulty and a hint.
+
 ## Part 3: OOP (`3_oops/`)
 
 | # | File | What you learn |

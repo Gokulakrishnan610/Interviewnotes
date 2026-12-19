@@ -241,3 +241,6 @@ Greedy fails for coins `{1, 3, 4}`: that is why [coin change is a DP problem](14
 1. Maximum product subarray (keep both the max and the min so far).
 2. Insert an interval into a sorted list of intervals and merge.
 3. Gas station: find the start index to complete a circle.
+
+<!-- practice-link -->
+**Next:** [Kadane, Greedy and Intervals: practice questions](07_kadane_greedy_intervals_practice.md), 16 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).

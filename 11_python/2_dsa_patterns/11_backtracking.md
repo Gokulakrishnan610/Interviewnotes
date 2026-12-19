@@ -328,3 +328,6 @@ True True False
 1. All subsets of a list with duplicates, without repeating a subset.
 2. Sudoku solver (try 1–9 in each empty cell; undo on failure).
 3. Partition a string into palindromes in every possible way.
+
+<!-- practice-link -->
+**Next:** [Backtracking: practice questions](11_backtracking_practice.md), 14 LeetCode problems by level (Infosys/Accenture, Zoho, Google/Amazon).
