@@ -1,6 +1,6 @@
 # Interview Notes
 
-Interview preparation notes: Core Java, DSA patterns, OOP, Java interview questions, JavaScript and React questions, design patterns (LLD), SQL and databases, CS fundamentals, and HR preparation.
+Interview preparation notes: Core Java, DSA patterns, OOP, Java interview questions, Python (core, every built-in method, DSA and interview questions), JavaScript and React questions, design patterns (LLD), SQL and databases, CS fundamentals, and HR preparation.
 
 Live site: https://notes.gokulakrishnank.in
 

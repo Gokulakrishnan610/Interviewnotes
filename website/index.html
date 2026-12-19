@@ -157,12 +157,12 @@ function drawList() {
     const inTitle = notes.filter(n => n.title.toLowerCase().includes(words));
     const inText = notes.filter(n => !inTitle.includes(n) && n.text.toLowerCase().includes(words));
     const hits = [...inTitle, ...inText];
-    $("list").innerHTML = hits.map(n => item(n, n.section)).join("") || "<p>Nothing found. Try a shorter word.</p>";
+    $("list").innerHTML = hits.map(n => item(n, n.group + " / " + n.section)).join("") || "<p>Nothing found. Try a shorter word.</p>";
     return;
   }
   let out = "", group = "";
-  for (const section of [...new Set(notes.map(n => n.section))]) {
-    const list = notes.filter(n => n.section === section);
+  for (const key of [...new Set(notes.map(n => n.group + "/" + n.section))]) {
+    const list = notes.filter(n => n.group + "/" + n.section === key), section = list[0].section;
     if (list[0].group !== group) out += `<h2>${group = list[0].group}</h2>`;
     const open = list.some(n => indexOf[n.id] === current) ? " open" : "";
     out += `<details${open}><summary>${section}<span>${list.filter(n => done.has(n.id)).length}/${list.length}</span></summary>${list.map(n => item(n)).join("")}</details>`;
@@ -266,8 +266,8 @@ function showPage() {
     box.className = "code";
     box.append(pre);
     const lang = (code.className.match(/language-(\w+)/) || [])[1];
-    if (["java", "sql", "bash", "json", "js", "jsx"].includes(lang)) {
-      hljs.highlightElement(code);
+    if (["java", "python", "sql", "bash", "json", "js", "jsx", "input"].includes(lang)) {
+      if (lang !== "input") hljs.highlightElement(code);
       const copy = document.createElement("button");
       copy.className = "copy";
       copy.textContent = "Copy";
@@ -299,7 +299,7 @@ function showPage() {
   $("where").textContent = note.section + " / " + note.title;
   $("prev").disabled = current === 0;
   $("next").disabled = current === notes.length - 1;
-  const part = notes.filter(n => n.section === note.section);
+  const part = notes.filter(n => n.group === note.group && n.section === note.section);
   $("count").textContent = `${part.indexOf(note) + 1} of ${part.length}`;
   drawDone();
   drawList();

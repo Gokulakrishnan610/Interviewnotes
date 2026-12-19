@@ -100,4 +100,6 @@ How Java works inside and what interviewers ask: JVM and memory, String pool, co
 ## Part 5: Java methods reference (`5_java_methods_reference/`)
 Every method of Arrays, String, StringBuilder, StringBuffer, Character, Integer, Math and every collection (ArrayList, LinkedList, HashSet, TreeSet, HashMap, TreeMap, PriorityQueue, ArrayDeque, ...), one page per class, each with a syntax example and its real output. Start at the [overview](5_java_methods_reference/README.md).
 
+**Prefer Python?** The [Python guide](../11_python/README.md) has core Python with every built-in method, the same DSA problems in Python, and Python interview questions.
+
 **Next:** [Low-level design: design patterns](../06_lld_design_patterns/README.md), ten patterns with diagrams and runnable code.
