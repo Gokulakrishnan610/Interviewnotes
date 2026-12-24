@@ -75,7 +75,22 @@ The join type decides what happens to them:
 | Support (dept 4) | none | dropped | dropped | NULL, Support | NULL, Support |
 | **Total rows** | | **9** | **10** | **10** | **11** |
 
+## Which join should I use?
+
+| The question says | Use |
+|---|---|
+| "employees **with** their department" | INNER JOIN |
+| "**all** employees, even without a department" | LEFT JOIN |
+| "everything from **both** tables" | FULL OUTER JOIN |
+| "departments with **no** employees" | LEFT JOIN + `IS NULL` (anti-join) |
+| "employee and **their manager**", "compare rows of the **same table**" | SELF JOIN |
+| "**every combination** of sizes and colours" | CROSS JOIN |
+
 ## 1. INNER JOIN
+
+- **What it does:** Keeps only the rows that have a match in both tables.
+- **When to use:** You need data from both tables and rows without a match don't matter.
+- **Examples:** employees with their department name, orders with their customer name.
 
 <div class="io">
 <div>
@@ -134,6 +149,10 @@ INNER JOIN departments d ON e.dept_id = d.dept_id;
 
 ## 2. LEFT JOIN
 
+- **What it does:** Keeps every row of the left table. If there is no match, the right side is NULL.
+- **When to use:** You must not lose any row of the main table, even if the other data is missing.
+- **Examples:** all employees, including those without a department; all customers with their orders, including customers who never ordered.
+
 <div class="io">
 <div>
 
@@ -191,6 +210,10 @@ LEFT JOIN departments d ON e.dept_id = d.dept_id;
 10 rows: the 9 above **+ `Anitha | NULL`**.
 
 ## 3. RIGHT JOIN
+
+- **What it does:** Keeps every row of the right table. If there is no match, the left side is NULL.
+- **When to use:** The table you want to keep in full is written second. It is rare in real code.
+- **Examples:** all departments, including those without employees.
 
 <div class="io">
 <div>
@@ -251,6 +274,10 @@ RIGHT JOIN departments d ON e.dept_id = d.dept_id;
 
 ## 4. FULL OUTER JOIN (MySQL workaround)
 
+- **What it does:** Keeps every row of both tables, matched or not.
+- **When to use:** You compare two lists and want to see what is missing on either side.
+- **Examples:** matching bank records with your own records, comparing old and new data after a migration.
+
 <div class="io">
 <div>
 
@@ -309,6 +336,10 @@ SELECT e.name, d.dept_name FROM employees e RIGHT JOIN departments d ON e.dept_i
 11 rows: 9 matches + `Anitha | NULL` + `NULL | Support`.
 
 ## 5. Anti-join: rows with NO match (very common question)
+
+- **What it does:** Keeps only the left rows that have **no** match.
+- **When to use:** The question says "no", "never" or "not".
+- **Examples:** customers who never ordered, departments with no employees, products never sold.
 
 <div class="io">
 <div>
@@ -391,6 +422,10 @@ WHERE ep.emp_id IS NULL;
 
 ## 6. SELF JOIN – employee and their manager
 
+- **What it does:** Joins a table **with itself**. You give the same table two aliases (`e` and `m`) and treat them as two tables.
+- **When to use:** A row is related to another row **in the same table**, or you want to compare rows of one table with each other.
+- **Examples:** employee and manager (both are in `employees`), category and parent category, two employees with the same salary, today's temperature compared with yesterday's.
+
 <div class="io">
 <div>
 
@@ -441,6 +476,10 @@ WHERE e.salary > m.salary;
 **Output:** no rows (nothing matches).
 
 ## 7. CROSS JOIN
+
+- **What it does:** Pairs every row of the first table with every row of the second. There is no `ON` condition.
+- **When to use:** You need **all possible combinations**.
+- **Examples:** every T-shirt size with every colour, every team against every other team, every student with every subject for a blank attendance sheet. Be careful with big tables: 1,000 × 1,000 rows gives 1,000,000 rows.
 
 <div class="io">
 <div>
@@ -493,9 +532,11 @@ SELECT e.name, d.dept_name FROM employees e CROSS JOIN departments d;   -- 10 ×
 | Priya | Engineering |
 | … | … |
 
-Use: generate all combinations (sizes × colours, every date × every store).
-
 ## 8. Joining 3+ tables
+
+- **What it does:** Adds one table at a time, each with its own `ON` condition.
+- **When to use:** The answer is spread over several tables, often with a junction table in the middle.
+- **Examples:** who works on which project in which department, which student took which course with which teacher.
 
 <div class="io">
 <div>
@@ -652,6 +693,10 @@ WHERE e.salary > 70000;
 | Sales | Rahul |
 
 ## 10. USING
+
+- **What it does:** A shorter way to write `ON` when the column has the same name in both tables.
+- **When to use:** The join column is named the same in both tables, like `dept_id` here.
+- **Examples:** `USING (dept_id)` instead of `ON e.dept_id = d.dept_id`.
 
 <div class="io">
 <div>
