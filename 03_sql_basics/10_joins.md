@@ -479,7 +479,7 @@ WHERE e.salary > m.salary;
 
 - **What it does:** Pairs every row of the first table with every row of the second. There is no `ON` condition.
 - **When to use:** You need **all possible combinations**.
-- **Examples:** every T-shirt size with every colour, every team against every other team, every student with every subject for a blank attendance sheet. Be careful with big tables: 1,000 × 1,000 rows gives 1,000,000 rows.
+- **Examples:** every T-shirt size with every colour, every store with every date for a sales report, every student with every subject for a blank attendance sheet. Be careful with big tables: 1,000 × 1,000 rows gives 1,000,000 rows.
 
 <div class="io">
 <div>
