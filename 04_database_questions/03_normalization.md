@@ -15,8 +15,77 @@ One big table:
 |---|---|
 | **Insert** | Cannot add a new course until a student joins it |
 | **Update** | Ravi's phone changes → must update many rows; miss one = inconsistent |
-| **Delete** | Delete Priya (only student of a course) → course info lost |
+| **Delete** | The only student of a course leaves → course info lost |
 | Redundancy | "DBMS / Ravi / 98400" repeated |
+
+### See each anomaly in the table
+
+**Update anomaly.** Ravi's phone changes to 99999, but only one row is updated. Now Ravi has two numbers:
+
+<div class="io">
+<div>
+
+**Before**
+
+| student_id | course_id | prof_name | prof_phone |
+|---|---|---|---|
+| 1 | C1 | Ravi | 98400 |
+| 1 | C2 | Lakshmi | 98411 |
+| 2 | C1 | Ravi | 98400 |
+
+</div>
+<div>
+
+**After** (wrong)
+
+| student_id | course_id | prof_name | prof_phone |
+|---|---|---|---|
+| 1 | C1 | Ravi | **99999** |
+| 1 | C2 | Lakshmi | 98411 |
+| 2 | C1 | Ravi | **98400** |
+
+</div>
+</div>
+
+**Delete anomaly.** Arun drops Java. He was its only student, so the course and Lakshmi's phone disappear too:
+
+<div class="io">
+<div>
+
+**Before**
+
+| student_id | course_id | course_name | prof_name | prof_phone |
+|---|---|---|---|---|
+| 1 | C1 | DBMS | Ravi | 98400 |
+| 1 | C2 | Java | Lakshmi | 98411 |
+| 2 | C1 | DBMS | Ravi | 98400 |
+
+</div>
+<div>
+
+**After** (course C2 is lost)
+
+| student_id | course_id | course_name | prof_name | prof_phone |
+|---|---|---|---|---|
+| 1 | C1 | DBMS | Ravi | 98400 |
+| 2 | C1 | DBMS | Ravi | 98400 |
+
+</div>
+</div>
+
+**Insert anomaly.** A new course C3 has no students yet. `student_id` is part of the key and cannot be NULL, so the row is refused:
+
+<div class="io">
+<div>
+
+**Row we want to add** (not allowed)
+
+| student_id | student_name | course_id | course_name | prof_name | prof_phone |
+|---|---|---|---|---|---|
+| NULL | NULL | C3 | Python | Kumar | 98422 |
+
+</div>
+</div>
 
 ## 2. Functional dependency (FD)
 `A → B` : if you know A, you know exactly one B.
@@ -50,32 +119,246 @@ flowchart LR
 
 > "Every non-key attribute must depend on **the key** (1NF), **the whole key** (2NF), and **nothing but the key** (3NF), so help me Codd."
 
-## 4. Worked example
+## 4. Worked example: one table, step by step
 
-### Unnormalized
-| order_id | customer | city | items |
+We start with one messy table of shop orders and apply one rule at a time.
+Each step shows the table **before** and **after**.
+
+### Step 0: Unnormalized (UNF)
+
+<div class="io">
+<div>
+
+**`orders`**
+
+| order_id | customer | city | items (name, price, qty) |
 |---|---|---|---|
-| 1 | Arun | Chennai | Pen, Book |
-| 2 | Priya | Mumbai | Book |
+| 1 | Arun | Chennai | Pen 10 x5, Book 50 x2 |
+| 2 | Priya | Mumbai | Book 50 x1 |
+| 3 | Arun | Chennai | Bag 800 x1 |
 
-### 1NF – make values atomic
-| order_id | customer | city | item | price |
-|---|---|---|---|---|
-| 1 | Arun | Chennai | Pen | 10 |
-| 1 | Arun | Chennai | Book | 50 |
-| 2 | Priya | Mumbai | Book | 50 |
+</div>
+</div>
 
-Key = (order_id, item).
+**Problem:** one cell holds a list. You cannot easily ask "who bought a Book?" or add up quantities.
 
-### 2NF – remove partial dependency
-`order_id → customer, city` (part of key) and `item → price` (part of key).
+### Step 1: 1NF – one value in each cell
 
-**orders**(order_id PK, customer, city) · **items**(item PK, price) · **order_items**(order_id, item) PK both
+**Rule:** no lists in a cell. Give each item its own row.
 
-### 3NF – remove transitive dependency
-In `orders`: `order_id → customer → city` (city depends on the customer, not the order).
+<div class="io">
+<div>
 
-**customers**(customer_id PK, name, city) · **orders**(order_id PK, customer_id FK) · **items**(item_id PK, name, price) · **order_items**(order_id, item_id, qty)
+**Before (UNF)**
+
+| order_id | customer | city | items (name, price, qty) |
+|---|---|---|---|
+| 1 | Arun | Chennai | Pen 10 x5, Book 50 x2 |
+| 2 | Priya | Mumbai | Book 50 x1 |
+| 3 | Arun | Chennai | Bag 800 x1 |
+
+</div>
+<div>
+
+**After (1NF)**
+
+| order_id | customer | city | item | price | qty |
+|---|---|---|---|---|---|
+| 1 | Arun | Chennai | Pen | 10 | 5 |
+| 1 | Arun | Chennai | Book | 50 | 2 |
+| 2 | Priya | Mumbai | Book | 50 | 1 |
+| 3 | Arun | Chennai | Bag | 800 | 1 |
+
+</div>
+</div>
+
+**Key** = (`order_id`, `item`), because `order_id` alone now repeats.
+
+**Still wrong:** "Arun, Chennai" is stored 3 times, and the price of a Book is stored 2 times.
+
+### Step 2: 2NF – no partial dependency
+
+**Rule:** every non-key column must depend on the **whole** key (`order_id` + `item`), not on a part of it.
+
+| Column | Depends on | Whole key? | Goes to |
+|---|---|---|---|
+| customer, city | `order_id` only | ❌ part of the key | `orders` |
+| price | `item` only | ❌ part of the key | `items` |
+| qty | `order_id` + `item` | ✅ | `order_items` |
+
+**Before (1NF)**
+
+<div class="io">
+<div>
+
+**`orders`**
+
+| order_id | customer | city | item | price | qty |
+|---|---|---|---|---|---|
+| 1 | Arun | Chennai | Pen | 10 | 5 |
+| 1 | Arun | Chennai | Book | 50 | 2 |
+| 2 | Priya | Mumbai | Book | 50 | 1 |
+| 3 | Arun | Chennai | Bag | 800 | 1 |
+
+</div>
+</div>
+
+**After (2NF): 3 tables**
+
+<div class="io">
+<div>
+
+**`orders`** (key: order_id)
+
+| order_id | customer | city |
+|---|---|---|
+| 1 | Arun | Chennai |
+| 2 | Priya | Mumbai |
+| 3 | Arun | Chennai |
+
+</div>
+<div>
+
+**`items`** (key: item)
+
+| item | price |
+|---|---|
+| Pen | 10 |
+| Book | 50 |
+| Bag | 800 |
+
+</div>
+<div>
+
+**`order_items`** (key: order_id + item)
+
+| order_id | item | qty |
+|---|---|---|
+| 1 | Pen | 5 |
+| 1 | Book | 2 |
+| 2 | Book | 1 |
+| 3 | Bag | 1 |
+
+</div>
+</div>
+
+**Fixed:** the price of a Book is now in one row. **Still wrong:** "Arun, Chennai" is still stored 2 times in `orders`.
+
+### Step 3: 3NF – no transitive dependency
+
+**Rule:** a non-key column must not depend on another non-key column.
+Here `order_id → customer → city`: the city belongs to the **customer**, not to the order.
+
+<div class="io">
+<div>
+
+**Before (2NF): `orders`**
+
+| order_id | customer | city |
+|---|---|---|
+| 1 | Arun | Chennai |
+| 2 | Priya | Mumbai |
+| 3 | Arun | Chennai |
+
+</div>
+<div>
+
+**After (3NF): `customers`**
+
+| customer_id | name | city |
+|---|---|---|
+| 1 | Arun | Chennai |
+| 2 | Priya | Mumbai |
+
+</div>
+<div>
+
+**After (3NF): `orders`**
+
+| order_id | customer_id |
+|---|---|
+| 1 | 1 |
+| 2 | 2 |
+| 3 | 1 |
+
+</div>
+</div>
+
+**Fixed:** if Arun moves to Madurai, only **one** row changes:
+
+<div class="io">
+<div>
+
+**`customers` before**
+
+| customer_id | name | city |
+|---|---|---|
+| 1 | Arun | Chennai |
+| 2 | Priya | Mumbai |
+
+</div>
+<div>
+
+**`customers` after**
+
+| customer_id | name | city |
+|---|---|---|
+| 1 | Arun | Madurai |
+| 2 | Priya | Mumbai |
+
+</div>
+</div>
+
+### The final tables (3NF)
+
+`items` also gets a number as its key, so an item can be renamed without touching the orders.
+
+<div class="io">
+<div>
+
+**`customers`**
+
+| customer_id | name | city |
+|---|---|---|
+| 1 | Arun | Chennai |
+| 2 | Priya | Mumbai |
+
+</div>
+<div>
+
+**`orders`**
+
+| order_id | customer_id |
+|---|---|
+| 1 | 1 |
+| 2 | 2 |
+| 3 | 1 |
+
+</div>
+<div>
+
+**`items`**
+
+| item_id | name | price |
+|---|---|---|
+| 1 | Pen | 10 |
+| 2 | Book | 50 |
+| 3 | Bag | 800 |
+
+</div>
+<div>
+
+**`order_items`**
+
+| order_id | item_id | qty |
+|---|---|---|
+| 1 | 1 | 5 |
+| 1 | 2 | 2 |
+| 2 | 2 | 1 |
+| 3 | 3 | 1 |
+
+</div>
+</div>
 
 ```mermaid
 erDiagram
@@ -84,19 +367,161 @@ erDiagram
     ITEMS ||--o{ ORDER_ITEMS : "appears in"
 ```
 
-### BCNF example
-`teaching(student, subject, teacher)`; each teacher teaches one subject: `teacher → subject`.
-Candidate key = (student, subject). `teacher` is not a super key → violates BCNF (but is 3NF since subject is prime).
-Fix: `teacher_subject(teacher PK, subject)` + `student_teacher(student, teacher)`.
+### Nothing is lost: a JOIN gives the 1NF table back
 
-### 4NF example
-`employee(emp, skill, language)` – skills and languages are independent → every combination must be stored.
-Fix: `emp_skill(emp, skill)` + `emp_language(emp, language)`.
+```sql
+SELECT o.order_id, c.name AS customer, c.city, i.name AS item, i.price, oi.qty
+FROM orders o
+JOIN customers   c  ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id   = o.order_id
+JOIN items       i  ON i.item_id     = oi.item_id
+ORDER BY o.order_id, i.item_id;
+```
+
+**Output** – 4 rows
+
+| order_id | customer | city | item | price | qty |
+|---|---|---|---|---|---|
+| 1 | Arun | Chennai | Pen | 10 | 5 |
+| 1 | Arun | Chennai | Book | 50 | 2 |
+| 2 | Priya | Mumbai | Book | 50 | 1 |
+| 3 | Arun | Chennai | Bag | 800 | 1 |
+
+### All steps on one page
+
+| Step | What we removed | Tables now |
+|---|---|---|
+| UNF → 1NF | Lists in a cell | `orders` (1 table, 4 rows) |
+| 1NF → 2NF | Columns that depend on part of the key | `orders`, `items`, `order_items` |
+| 2NF → 3NF | Columns that depend on another non-key column | `customers`, `orders`, `items`, `order_items` |
+
+### BCNF: every determinant is a key
+
+**Rule:** if `X → Y`, then X must be a super key.
+A student has one teacher for each subject, and each teacher teaches only one subject: `teacher → subject`.
+
+<div class="io">
+<div>
+
+**Before: `teaching`** (key: student + subject)
+
+| student | subject | teacher |
+|---|---|---|
+| Arun | DBMS | Ravi |
+| Priya | DBMS | Ravi |
+| Arun | Java | Lakshmi |
+| Divya | DBMS | Kumar |
+
+</div>
+</div>
+
+**Problem:** "Ravi teaches DBMS" is stored 2 times. `teacher` decides `subject`, but `teacher` is not a key.
+(The table is still in 3NF, because `subject` is part of a key.)
+
+<div class="io">
+<div>
+
+**After: `teacher_subject`** (key: teacher)
+
+| teacher | subject |
+|---|---|
+| Ravi | DBMS |
+| Lakshmi | Java |
+| Kumar | DBMS |
+
+</div>
+<div>
+
+**After: `student_teacher`** (key: student + teacher)
+
+| student | teacher |
+|---|---|
+| Arun | Ravi |
+| Priya | Ravi |
+| Arun | Lakshmi |
+| Divya | Kumar |
+
+</div>
+</div>
+
+**Trade-off:** the database can no longer enforce "one teacher per subject for each student" with a simple key. That is why many designs stop at 3NF.
+
+### 4NF: no independent lists in one table
+
+**Rule:** do not keep two unrelated lists about the same thing in one table.
+Arun knows 2 skills and speaks 2 languages. The two lists have nothing to do with each other, so every combination must be stored:
+
+<div class="io">
+<div>
+
+**Before: `employee`** (2 x 2 = 4 rows)
+
+| emp | skill | language |
+|---|---|---|
+| Arun | Java | Tamil |
+| Arun | Java | English |
+| Arun | SQL | Tamil |
+| Arun | SQL | English |
+
+</div>
+<div>
+
+**After: `emp_skill`**
+
+| emp | skill |
+|---|---|
+| Arun | Java |
+| Arun | SQL |
+
+</div>
+<div>
+
+**After: `emp_language`**
+
+| emp | language |
+|---|---|
+| Arun | Tamil |
+| Arun | English |
+
+</div>
+</div>
+
+**Fixed:** a new skill needs 1 new row. Before, it needed 2 (one for each language).
 
 ## 5. Denormalization
 Deliberately adding redundancy to make **reads faster** (fewer joins).
 - Examples: storing `order_total` in orders, `comment_count` on posts, copying `customer_name` into invoices (a snapshot), reporting/data-warehouse tables (star schema).
 - Cost: more storage, update anomalies → must keep copies in sync (triggers, app code, batch jobs).
+
+### Example: storing the order total
+
+<div class="io">
+<div>
+
+**Normalized: `orders`**
+
+| order_id | customer_id |
+|---|---|
+| 1 | 1 |
+| 2 | 2 |
+| 3 | 1 |
+
+</div>
+<div>
+
+**Denormalized: `orders`**
+
+| order_id | customer_id | customer_name | order_total |
+|---|---|---|---|
+| 1 | 1 | Arun | 150 |
+| 2 | 2 | Priya | 50 |
+| 3 | 1 | Arun | 800 |
+
+</div>
+</div>
+
+The total of order 1 is 5 x 10 + 2 x 50 = 150. The order list page can now read one table with no joins,
+but every change to `order_items` must also update `order_total`.
 
 | | Normalization | Denormalization |
 |---|---|---|

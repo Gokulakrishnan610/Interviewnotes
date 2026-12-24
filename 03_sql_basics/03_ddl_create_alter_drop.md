@@ -64,6 +64,89 @@ ALTER TABLE products ALTER COLUMN qty SET DEFAULT 10;
 ALTER TABLE products RENAME TO items;
 ```
 
+### How the table changes
+
+`ALTER TABLE products ADD COLUMN category VARCHAR(50);` adds a column, and old rows get NULL in it:
+
+<div class="io">
+<div>
+
+**Before**
+
+| product_id | name | price | stock |
+|---|---|---|---|
+| 1 | Pen | 10 | 100 |
+| 2 | Book | 50 | 40 |
+| 3 | Bag | 800 | 5 |
+
+</div>
+<div>
+
+**After**
+
+| product_id | name | price | stock | category |
+|---|---|---|---|---|
+| 1 | Pen | 10 | 100 | NULL |
+| 2 | Book | 50 | 40 | NULL |
+| 3 | Bag | 800 | 5 | NULL |
+
+</div>
+</div>
+
+`ALTER TABLE products CHANGE COLUMN stock quantity INT DEFAULT 0;` renames the column and keeps the data:
+
+<div class="io">
+<div>
+
+**Before**
+
+| product_id | name | price | stock | category |
+|---|---|---|---|---|
+| 1 | Pen | 10 | 100 | NULL |
+| 2 | Book | 50 | 40 | NULL |
+| 3 | Bag | 800 | 5 | NULL |
+
+</div>
+<div>
+
+**After**
+
+| product_id | name | price | quantity | category |
+|---|---|---|---|---|
+| 1 | Pen | 10 | 100 | NULL |
+| 2 | Book | 50 | 40 | NULL |
+| 3 | Bag | 800 | 5 | NULL |
+
+</div>
+</div>
+
+`ALTER TABLE products DROP COLUMN category;` removes the column and everything in it:
+
+<div class="io">
+<div>
+
+**Before**
+
+| product_id | name | price | quantity | category |
+|---|---|---|---|---|
+| 1 | Pen | 10 | 100 | NULL |
+| 2 | Book | 50 | 40 | NULL |
+| 3 | Bag | 800 | 5 | NULL |
+
+</div>
+<div>
+
+**After**
+
+| product_id | name | price | quantity |
+|---|---|---|---|
+| 1 | Pen | 10 | 100 |
+| 2 | Book | 50 | 40 |
+| 3 | Bag | 800 | 5 |
+
+</div>
+</div>
+
 | Clause | Use |
 |---|---|
 | `ADD` | new column / constraint |
@@ -102,6 +185,76 @@ TRUNCATE TABLE products;          -- fast, resets AUTO_INCREMENT to 1
 | AUTO_INCREMENT | Continues | Resets | Gone |
 | Table exists after | Yes | Yes | No |
 | With FK references | Allowed (if rows not referenced) | Fails if table referenced by FK | Fails if referenced |
+
+### Same table, three commands
+
+<div class="io">
+<div>
+
+**Start: `products`**
+
+| product_id | name | price | stock |
+|---|---|---|---|
+| 1 | Pen | 10 | 100 |
+| 2 | Book | 50 | 40 |
+| 3 | Bag | 800 | 5 |
+
+</div>
+<div>
+
+**After `DELETE FROM products WHERE product_id = 2`**
+
+| product_id | name | price | stock |
+|---|---|---|---|
+| 1 | Pen | 10 | 100 |
+| 3 | Bag | 800 | 5 |
+
+</div>
+<div>
+
+**After `TRUNCATE TABLE products`** (empty, table still there)
+
+| product_id | name | price | stock |
+|---|---|---|---|
+
+</div>
+<div>
+
+**After `DROP TABLE products`**
+
+`SELECT * FROM products;`
+
+```text
+ERROR 1146 (42S02): Table 'company.products' doesn't exist
+```
+
+</div>
+</div>
+
+Now insert a new row `('Pencil', 5, 200)`. DELETE continues the id, TRUNCATE starts again from 1:
+
+<div class="io">
+<div>
+
+**After DELETE + INSERT**
+
+| product_id | name | price | stock |
+|---|---|---|---|
+| 1 | Pen | 10 | 100 |
+| 3 | Bag | 800 | 5 |
+| 4 | Pencil | 5 | 200 |
+
+</div>
+<div>
+
+**After TRUNCATE + INSERT**
+
+| product_id | name | price | stock |
+|---|---|---|---|
+| 1 | Pencil | 5 | 200 |
+
+</div>
+</div>
 
 ```
 DELETE    → erase some/all lines in a notebook (you can undo)

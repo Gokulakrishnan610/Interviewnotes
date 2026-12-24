@@ -2,6 +2,39 @@
 
 ## Part A: Views
 
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | email | gender | salary | hire_date | dept_id | manager_id |
+|---|---|---|---|---|---|---|---|
+| 1 | Arun | arun@company.com | M | 90000 | 2019-03-10 | 1 | NULL |
+| 2 | Priya | priya@company.com | F | 75000 | 2020-07-01 | 1 | 1 |
+| 3 | Karthik | karthik@company.com | M | 60000 | 2021-01-15 | 1 | 1 |
+| 4 | Divya | divya@company.com | F | 60000 | 2022-05-20 | 1 | 2 |
+| 5 | Rahul | rahul@company.com | M | 80000 | 2018-11-05 | 2 | NULL |
+| 6 | Sneha | sneha@company.com | F | 55000 | 2021-09-12 | 2 | 5 |
+| 7 | Vijay | vijay@company.com | M | 45000 | 2023-02-01 | 2 | 5 |
+| 8 | Meena | meena@company.com | F | 70000 | 2017-06-18 | 3 | NULL |
+| 9 | Suresh | suresh@company.com | M | 40000 | 2023-08-08 | 3 | 8 |
+| 10 | Anitha | anitha@company.com | F | 50000 | 2024-01-10 | NULL | NULL |
+
+</div>
+<div>
+
+**Input: `departments`**
+
+| dept_id | dept_name | location |
+|---|---|---|
+| 1 | Engineering | Chennai |
+| 2 | Sales | Mumbai |
+| 3 | HR | Chennai |
+| 4 | Support | Bangalore |
+
+</div>
+</div>
+
 A **view** is a **saved SELECT query** that behaves like a virtual table. It stores no data (normally).
 
 ```sql
@@ -11,7 +44,20 @@ FROM employees e
 LEFT JOIN departments d ON e.dept_id = d.dept_id;
 
 SELECT * FROM emp_details WHERE location = 'Chennai';   -- use like a table
+```
 
+**Output** – 6 rows
+
+| emp_id | name | salary | dept_name | location |
+|---|---|---|---|---|
+| 1 | Arun | 90000 | Engineering | Chennai |
+| 2 | Priya | 75000 | Engineering | Chennai |
+| 3 | Karthik | 60000 | Engineering | Chennai |
+| 4 | Divya | 60000 | Engineering | Chennai |
+| 8 | Meena | 70000 | HR | Chennai |
+| 9 | Suresh | 40000 | HR | Chennai |
+
+```sql
 CREATE OR REPLACE VIEW emp_details AS ...;              -- change it
 DROP VIEW emp_details;
 SHOW FULL TABLES WHERE Table_type = 'VIEW';
@@ -39,6 +85,33 @@ CREATE VIEW eng_emps AS SELECT * FROM employees WHERE dept_id = 1 WITH CHECK OPT
 UPDATE eng_emps SET salary = 92000 WHERE emp_id = 1;       -- works
 -- WITH CHECK OPTION blocks changes that would move a row OUT of the view (e.g. setting dept_id = 2)
 ```
+
+<div class="io">
+<div>
+
+**`eng_emps` before**
+
+| emp_id | name | salary |
+|---|---|---|
+| 1 | Arun | 90000 |
+| 2 | Priya | 75000 |
+| 3 | Karthik | 60000 |
+| 4 | Divya | 60000 |
+
+</div>
+<div>
+
+**`eng_emps` after**
+
+| emp_id | name | salary |
+|---|---|---|
+| 1 | Arun | 92000 |
+| 2 | Priya | 75000 |
+| 3 | Karthik | 60000 |
+| 4 | Divya | 60000 |
+
+</div>
+</div>
 
 ### View vs Table vs Materialized view
 | | Table | View | Materialized view |

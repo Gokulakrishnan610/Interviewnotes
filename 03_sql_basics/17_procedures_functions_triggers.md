@@ -7,6 +7,27 @@ These are SQL programs **stored inside the database**.
 
 ## 1. Stored procedure
 
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | salary | dept_id |
+|---|---|---|---|
+| 1 | Arun | 90000 | 1 |
+| 2 | Priya | 75000 | 1 |
+| 3 | Karthik | 60000 | 1 |
+| 4 | Divya | 60000 | 1 |
+| 5 | Rahul | 80000 | 2 |
+| 6 | Sneha | 55000 | 2 |
+| 7 | Vijay | 45000 | 2 |
+| 8 | Meena | 70000 | 3 |
+| 9 | Suresh | 40000 | 3 |
+| 10 | Anitha | 50000 | NULL |
+
+</div>
+</div>
+
 ```sql
 DELIMITER $$
 
@@ -19,6 +40,15 @@ DELIMITER ;
 
 CALL get_emps_by_dept(1);
 ```
+
+**Output**
+
+| name | salary |
+|---|---|
+| Arun | 90000 |
+| Priya | 75000 |
+| Karthik | 60000 |
+| Divya | 60000 |
 
 ### Parameters: IN, OUT, INOUT
 ```sql
@@ -33,6 +63,12 @@ DELIMITER ;
 CALL dept_stats(1, @c, @a);
 SELECT @c, @a;          -- 4, 71250.00
 ```
+
+**Output**
+
+| @c | @a |
+|---|---|
+| 4 | 71250 |
 
 ### Variables, IF, loops, error handling
 ```sql
@@ -63,6 +99,27 @@ DELIMITER ;
 CALL give_raise(7, 10);
 ```
 
+<div class="io">
+<div>
+
+**`employees` before**
+
+| emp_id | name | salary |
+|---|---|---|
+| 7 | Vijay | 45000 |
+
+</div>
+<div>
+
+**`employees` after**
+
+| emp_id | name | salary |
+|---|---|---|
+| 7 | Vijay | 49500 |
+
+</div>
+</div>
+
 Loop example:
 ```sql
 DELIMITER $$
@@ -77,7 +134,15 @@ BEGIN
     SELECT result;
 END $$
 DELIMITER ;
+
+CALL print_numbers(5);
 ```
+
+**Output**
+
+| result |
+|---|
+| 1 2 3 4 5  |
 
 ```sql
 SHOW PROCEDURE STATUS WHERE Db = 'company';
@@ -85,6 +150,28 @@ DROP PROCEDURE IF EXISTS get_emps_by_dept;
 ```
 
 ## 2. User-defined function
+
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | salary |
+|---|---|---|
+| 1 | Arun | 90000 |
+| 2 | Priya | 75000 |
+| 3 | Karthik | 60000 |
+| 4 | Divya | 60000 |
+| 5 | Rahul | 80000 |
+| 6 | Sneha | 55000 |
+| 7 | Vijay | 45000 |
+| 8 | Meena | 70000 |
+| 9 | Suresh | 40000 |
+| 10 | Anitha | 50000 |
+
+</div>
+</div>
+
 Returns **one value**, can be used **inside SELECT**.
 ```sql
 DELIMITER $$
@@ -98,6 +185,21 @@ DELIMITER ;
 
 SELECT name, annual_salary(salary) FROM employees;
 ```
+
+**Output**
+
+| name | annual_salary(salary) |
+|---|---|
+| Arun | 1080000 |
+| Priya | 900000 |
+| Karthik | 720000 |
+| Divya | 720000 |
+| Rahul | 960000 |
+| Sneha | 660000 |
+| Vijay | 540000 |
+| Meena | 840000 |
+| Suresh | 480000 |
+| Anitha | 600000 |
 
 ### Procedure vs Function
 | | Procedure | Function |
@@ -113,6 +215,28 @@ SELECT name, annual_salary(salary) FROM employees;
 - ❌ Business logic hidden in DB, harder to version/test/debug, DB-vendor lock-in.
 
 ## 3. Trigger
+
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | salary |
+|---|---|---|
+| 1 | Arun | 90000 |
+| 2 | Priya | 75000 |
+| 3 | Karthik | 60000 |
+| 4 | Divya | 60000 |
+| 5 | Rahul | 80000 |
+| 6 | Sneha | 55000 |
+| 7 | Vijay | 45000 |
+| 8 | Meena | 70000 |
+| 9 | Suresh | 40000 |
+| 10 | Anitha | 50000 |
+
+</div>
+</div>
+
 Runs **automatically** when INSERT / UPDATE / DELETE happens on a table.
 
 | Timing | Event | Access |
@@ -147,6 +271,12 @@ UPDATE employees SET salary = 47000 WHERE emp_id = 7;
 SELECT * FROM salary_audit;      -- 7, 45000, 47000
 ```
 
+**Output**
+
+| id | emp_id | old_salary | new_salary | changed_at |
+|---|---|---|---|---|
+| 1 | 7 | 45000 | 47000 | 2026-12-25 10:00:00 |
+
 ### Validation trigger
 ```sql
 DELIMITER $$
@@ -177,6 +307,28 @@ DO DELETE FROM salary_audit WHERE changed_at < NOW() - INTERVAL 90 DAY;
 ```
 
 ## 5. Cursor (row-by-row inside a procedure)
+
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name |
+|---|---|
+| 1 | Arun |
+| 2 | Priya |
+| 3 | Karthik |
+| 4 | Divya |
+| 5 | Rahul |
+| 6 | Sneha |
+| 7 | Vijay |
+| 8 | Meena |
+| 9 | Suresh |
+| 10 | Anitha |
+
+</div>
+</div>
+
 ```sql
 DELIMITER $$
 CREATE PROCEDURE list_names()
@@ -197,5 +349,14 @@ BEGIN
     SELECT all_names;
 END $$
 DELIMITER ;
+
+CALL list_names();
 ```
+
+**Output**
+
+| all_names |
+|---|
+| Arun,Priya,Karthik,Divya,Rahul,Sneha,Vijay,Meena,Suresh,Anitha, |
+
 Cursors are slow – prefer set-based SQL whenever possible.

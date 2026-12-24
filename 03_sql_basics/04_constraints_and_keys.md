@@ -39,7 +39,23 @@ flowchart TD
     CK --> AK[Alternate Key<br/>candidate keys not chosen]
 ```
 
-Take a `students` table: `(roll_no, email, aadhaar, name, dept)`
+Take this `students` table:
+
+<div class="io">
+<div>
+
+**`students`**
+
+| roll_no | email | aadhaar | name | dept |
+|---|---|---|---|---|
+| 1 | arun@mail.com | 1111 | Arun | CSE |
+| 2 | priya@mail.com | 2222 | Priya | CSE |
+| 3 | arun.k@mail.com | 3333 | Arun | ECE |
+
+</div>
+</div>
+
+`name` repeats (Arun) and `dept` repeats (CSE), so they cannot be keys. `roll_no`, `email` and `aadhaar` never repeat.
 
 | Key | Definition | Example |
 |---|---|---|
@@ -78,6 +94,70 @@ erDiagram
 | `CASCADE` | Child rows deleted/updated too |
 | `SET NULL` | Child FK becomes NULL |
 | `SET DEFAULT` | Child FK becomes default (not supported by InnoDB) |
+
+### What each option does
+
+Start with these two small tables, then run `DELETE FROM departments WHERE dept_id = 2;`
+
+<div class="io">
+<div>
+
+**Parent: `departments`**
+
+| dept_id | dept_name |
+|---|---|
+| 1 | Engineering |
+| 2 | Sales |
+
+</div>
+<div>
+
+**Child: `employees`**
+
+| emp_id | name | dept_id |
+|---|---|---|
+| 1 | Arun | 1 |
+| 5 | Rahul | 2 |
+| 6 | Sneha | 2 |
+
+</div>
+</div>
+
+The child table afterwards:
+
+<div class="io">
+<div>
+
+**`RESTRICT`**: error 1451, nothing is deleted
+
+| emp_id | name | dept_id |
+|---|---|---|
+| 1 | Arun | 1 |
+| 5 | Rahul | 2 |
+| 6 | Sneha | 2 |
+
+</div>
+<div>
+
+**`ON DELETE CASCADE`**: Rahul and Sneha are deleted too
+
+| emp_id | name | dept_id |
+|---|---|---|
+| 1 | Arun | 1 |
+
+</div>
+<div>
+
+**`ON DELETE SET NULL`**: they stay, without a department
+
+| emp_id | name | dept_id |
+|---|---|---|
+| 1 | Arun | 1 |
+| 5 | Rahul | NULL |
+| 6 | Sneha | NULL |
+
+</div>
+</div>
 
 ```sql
 -- try in sample DB:

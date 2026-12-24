@@ -6,6 +6,27 @@ Two kinds:
 
 ## 1. String functions
 
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | email |
+|---|---|---|
+| 1 | Arun | arun@company.com |
+| 2 | Priya | priya@company.com |
+| 3 | Karthik | karthik@company.com |
+| 4 | Divya | divya@company.com |
+| 5 | Rahul | rahul@company.com |
+| 6 | Sneha | sneha@company.com |
+| 7 | Vijay | vijay@company.com |
+| 8 | Meena | meena@company.com |
+| 9 | Suresh | suresh@company.com |
+| 10 | Anitha | anitha@company.com |
+
+</div>
+</div>
+
 | Function | Example | Result |
 |---|---|---|
 | `UPPER(s)` / `LOWER(s)` | `UPPER('arun')` | `ARUN` |
@@ -29,15 +50,78 @@ SELECT email,
        SUBSTRING_INDEX(email, '@', 1)  AS username,
        SUBSTRING_INDEX(email, '@', -1) AS domain
 FROM employees;
-
--- initials: "A" for Arun
-SELECT name, LEFT(name, 1) AS initial FROM employees;
-
--- names with more than 5 letters
-SELECT name FROM employees WHERE CHAR_LENGTH(name) > 5;   -- Karthik, Suresh, Anitha
 ```
 
+**Output** – 10 rows
+
+| email | username | domain |
+|---|---|---|
+| anitha@company.com | anitha | company.com |
+| arun@company.com | arun | company.com |
+| divya@company.com | divya | company.com |
+| karthik@company.com | karthik | company.com |
+| meena@company.com | meena | company.com |
+| priya@company.com | priya | company.com |
+| rahul@company.com | rahul | company.com |
+| sneha@company.com | sneha | company.com |
+| suresh@company.com | suresh | company.com |
+| vijay@company.com | vijay | company.com |
+
+```sql
+-- initials: "A" for Arun
+SELECT name, LEFT(name, 1) AS initial FROM employees;
+```
+
+**Output** – 10 rows
+
+| name | initial |
+|---|---|
+| Arun | A |
+| Priya | P |
+| Karthik | K |
+| Divya | D |
+| Rahul | R |
+| Sneha | S |
+| Vijay | V |
+| Meena | M |
+| Suresh | S |
+| Anitha | A |
+
+```sql
+-- names with more than 5 letters
+SELECT name FROM employees WHERE CHAR_LENGTH(name) > 5;
+```
+
+**Output** – 3 rows
+
+| name |
+|---|
+| Karthik |
+| Suresh |
+| Anitha |
+
 ## 2. Numeric functions
+
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | email | gender | salary | hire_date | dept_id | manager_id |
+|---|---|---|---|---|---|---|---|
+| 1 | Arun | arun@company.com | M | 90000 | 2019-03-10 | 1 | NULL |
+| 2 | Priya | priya@company.com | F | 75000 | 2020-07-01 | 1 | 1 |
+| 3 | Karthik | karthik@company.com | M | 60000 | 2021-01-15 | 1 | 1 |
+| 4 | Divya | divya@company.com | F | 60000 | 2022-05-20 | 1 | 2 |
+| 5 | Rahul | rahul@company.com | M | 80000 | 2018-11-05 | 2 | NULL |
+| 6 | Sneha | sneha@company.com | F | 55000 | 2021-09-12 | 2 | 5 |
+| 7 | Vijay | vijay@company.com | M | 45000 | 2023-02-01 | 2 | 5 |
+| 8 | Meena | meena@company.com | F | 70000 | 2017-06-18 | 3 | NULL |
+| 9 | Suresh | suresh@company.com | M | 40000 | 2023-08-08 | 3 | 8 |
+| 10 | Anitha | anitha@company.com | F | 50000 | 2024-01-10 | NULL | NULL |
+
+</div>
+</div>
 
 | Function | Example | Result |
 |---|---|---|
@@ -54,11 +138,69 @@ SELECT name FROM employees WHERE CHAR_LENGTH(name) > 5;   -- Karthik, Suresh, An
 
 ```sql
 SELECT name, ROUND(salary / 12, 2) AS monthly FROM employees;
+```
+
+**Output** – 10 rows
+
+| name | monthly |
+|---|---|
+| Arun | 7500 |
+| Priya | 6250 |
+| Karthik | 5000 |
+| Divya | 5000 |
+| Rahul | 6666.67 |
+| Sneha | 4583.33 |
+| Vijay | 3750 |
+| Meena | 5833.33 |
+| Suresh | 3333.33 |
+| Anitha | 4166.67 |
+
+```sql
 SELECT * FROM employees WHERE MOD(emp_id, 2) = 0;     -- even ids
+```
+
+**Output** – 5 rows
+
+| emp_id | name | email | gender | salary | hire_date | dept_id | manager_id |
+|---|---|---|---|---|---|---|---|
+| 2 | Priya | priya@company.com | F | 75000 | 2020-07-01 | 1 | 1 |
+| 4 | Divya | divya@company.com | F | 60000 | 2022-05-20 | 1 | 2 |
+| 6 | Sneha | sneha@company.com | F | 55000 | 2021-09-12 | 2 | 5 |
+| 8 | Meena | meena@company.com | F | 70000 | 2017-06-18 | 3 | NULL |
+| 10 | Anitha | anitha@company.com | F | 50000 | 2024-01-10 | NULL | NULL |
+
+```sql
 SELECT * FROM employees ORDER BY RAND() LIMIT 1;      -- random employee
 ```
 
+**Output** (one possible result, it is random)
+
+| emp_id | name | email | gender | salary | hire_date | dept_id | manager_id |
+|---|---|---|---|---|---|---|---|
+| 1 | Arun | arun@company.com | M | 90000 | 2019-03-10 | 1 | NULL |
+
 ## 3. Date and time functions
+
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | hire_date |
+|---|---|---|
+| 1 | Arun | 2019-03-10 |
+| 2 | Priya | 2020-07-01 |
+| 3 | Karthik | 2021-01-15 |
+| 4 | Divya | 2022-05-20 |
+| 5 | Rahul | 2018-11-05 |
+| 6 | Sneha | 2021-09-12 |
+| 7 | Vijay | 2023-02-01 |
+| 8 | Meena | 2017-06-18 |
+| 9 | Suresh | 2023-08-08 |
+| 10 | Anitha | 2024-01-10 |
+
+</div>
+</div>
 
 | Function | Result |
 |---|---|
@@ -81,19 +223,83 @@ SELECT * FROM employees ORDER BY RAND() LIMIT 1;      -- random employee
 ```sql
 -- experience in years
 SELECT name, TIMESTAMPDIFF(YEAR, hire_date, CURDATE()) AS years_worked FROM employees;
+```
 
+**Output** (if run on 2026-12-25) – 10 rows
+
+| name | years_worked |
+|---|---|
+| Arun | 7 |
+| Priya | 6 |
+| Karthik | 5 |
+| Divya | 4 |
+| Rahul | 8 |
+| Sneha | 5 |
+| Vijay | 3 |
+| Meena | 9 |
+| Suresh | 3 |
+| Anitha | 2 |
+
+```sql
 -- employees hired in March
-SELECT name FROM employees WHERE MONTH(hire_date) = 3;            -- Arun
+SELECT name FROM employees WHERE MONTH(hire_date) = 3;
+```
 
--- joined in the last 2 years
-SELECT name FROM employees WHERE hire_date >= DATE_SUB(CURDATE(), INTERVAL 2 YEAR);
+**Output**
 
+| name |
+|---|
+| Arun |
+
+```sql
+-- joined in the last 3 years
+SELECT name FROM employees WHERE hire_date >= DATE_SUB(CURDATE(), INTERVAL 3 YEAR);
+```
+
+**Output** (if run on 2026-12-25)
+
+| name |
+|---|
+| Anitha |
+
+```sql
 -- pretty format: 10-Mar-2019
 SELECT name, DATE_FORMAT(hire_date, '%d-%b-%Y') FROM employees;
+```
 
+**Output** – 10 rows
+
+| name | DATE_FORMAT(hire_date, '%d-%b-%Y') |
+|---|---|
+| Arun | 10-Mar-2019 |
+| Priya | 01-Jul-2020 |
+| Karthik | 15-Jan-2021 |
+| Divya | 20-May-2022 |
+| Rahul | 05-Nov-2018 |
+| Sneha | 12-Sep-2021 |
+| Vijay | 01-Feb-2023 |
+| Meena | 18-Jun-2017 |
+| Suresh | 08-Aug-2023 |
+| Anitha | 10-Jan-2024 |
+
+```sql
 -- count hires per year
 SELECT YEAR(hire_date) AS yr, COUNT(*) FROM employees GROUP BY yr ORDER BY yr;
 ```
+
+**Output** – 8 rows
+
+| yr | COUNT(\*) |
+|---|---|
+| 2017 | 1 |
+| 2018 | 1 |
+| 2019 | 1 |
+| 2020 | 1 |
+| 2021 | 2 |
+| 2022 | 1 |
+| 2023 | 2 |
+| 2024 | 1 |
+
 Format codes: `%Y` 2019, `%y` 19, `%m` 03, `%c` 3, `%M` March, `%b` Mar, `%d` 10, `%W` Sunday, `%H` 24-hr, `%h` 12-hr, `%i` minutes, `%s` seconds, `%p` AM/PM.
 
 ## 4. NULL functions
@@ -107,11 +313,65 @@ Format codes: `%Y` 2019, `%y` 19, `%m` 03, `%c` 3, `%M` March, `%b` Mar, `%d` 10
 
 ## 5. Conversion and control
 
+<div class="io">
+<div>
+
+**Input: `employees`**
+
+| emp_id | name | salary |
+|---|---|---|
+| 1 | Arun | 90000 |
+| 2 | Priya | 75000 |
+| 3 | Karthik | 60000 |
+| 4 | Divya | 60000 |
+| 5 | Rahul | 80000 |
+| 6 | Sneha | 55000 |
+| 7 | Vijay | 45000 |
+| 8 | Meena | 70000 |
+| 9 | Suresh | 40000 |
+| 10 | Anitha | 50000 |
+
+</div>
+</div>
+
 ```sql
-SELECT CAST('123' AS UNSIGNED), CAST(salary AS CHAR), CONVERT('2024-01-10', DATE);
-SELECT name, IF(salary >= 60000, 'High', 'Low') AS band FROM employees;
-SELECT GREATEST(10, 50, 30), LEAST(10, 50, 30);       -- 50, 10
+SELECT CAST('123' AS UNSIGNED), CAST(90000 AS CHAR), CONVERT('2024-01-10', DATE);
 ```
+
+**Output**
+
+| CAST('123' AS UNSIGNED) | CAST(90000 AS CHAR) | CONVERT('2024-01-10', DATE) |
+|---|---|---|
+| 123 | 90000 | 2024-01-10 |
+
+```sql
+SELECT name, IF(salary >= 60000, 'High', 'Low') AS band FROM employees;
+```
+
+**Output** – 10 rows
+
+| name | band |
+|---|---|
+| Arun | High |
+| Priya | High |
+| Karthik | High |
+| Divya | High |
+| Rahul | High |
+| Sneha | Low |
+| Vijay | Low |
+| Meena | High |
+| Suresh | Low |
+| Anitha | Low |
+
+```sql
+SELECT GREATEST(10, 50, 30), LEAST(10, 50, 30);
+```
+
+**Output**
+
+| GREATEST(10, 50, 30) | LEAST(10, 50, 30) |
+|---|---|
+| 50 | 10 |
 
 ## Practice
 1. Show names in uppercase with their name length.

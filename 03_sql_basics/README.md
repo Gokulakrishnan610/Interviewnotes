@@ -8,6 +8,10 @@ mysql -u root -p < sample_db.sql      # creates database "company" with 4 tables
 mysql -u root -p company              # open it and start typing queries
 ```
 
+> **How to read the examples:** each section shows the **input** tables first (only the columns that matter), then the query,
+> then the **output**. INSERT, UPDATE and DELETE show the table **before** and **after**. All outputs come from a real MySQL 26.10 server.
+> MySQL prints salaries as `90000.00`; the notes drop the extra zeros.
+
 ## Roadmap
 
 | # | File | What you learn |

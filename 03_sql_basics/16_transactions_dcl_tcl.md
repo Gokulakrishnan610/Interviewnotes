@@ -11,6 +11,53 @@ UPDATE accounts SET balance = balance - 500 WHERE id = 'A';
 UPDATE accounts SET balance = balance + 500 WHERE id = 'B';
 COMMIT;                                                -- save both
 ```
+The `accounts` table after each step:
+
+<div class="io">
+<div>
+
+**Before**
+
+| id | balance |
+|---|---|
+| A | 2000 |
+| B | 1000 |
+
+</div>
+<div>
+
+**After the first UPDATE**
+
+| id | balance |
+|---|---|
+| A | 1500 |
+| B | 1000 |
+
+</div>
+<div>
+
+**After the second UPDATE + COMMIT**
+
+| id | balance |
+|---|---|
+| A | 1500 |
+| B | 1500 |
+
+</div>
+<div>
+
+**If it fails after the first UPDATE: ROLLBACK**
+
+| id | balance |
+|---|---|
+| A | 2000 |
+| B | 1000 |
+
+</div>
+</div>
+
+The total stays 3000 before and after. Only the half-done step in the middle shows 2500.
+
 If the server crashes after the first UPDATE, without a transaction A loses money and B gets nothing.
 With a transaction, the half-done work is **rolled back** automatically.
 
@@ -45,6 +92,69 @@ UPDATE employees SET salary = salary + 1000 WHERE dept_id = 2;
 ROLLBACK TO after_eng;     -- undo only the Sales raise
 COMMIT;                    -- Engineering raise is saved
 ```
+
+<div class="io">
+<div>
+
+**1. Start**
+
+| name | dept_id | salary |
+|---|---|---|
+| Arun | 1 | 90000 |
+| Priya | 1 | 75000 |
+| Karthik | 1 | 60000 |
+| Divya | 1 | 60000 |
+| Rahul | 2 | 80000 |
+| Sneha | 2 | 55000 |
+| Vijay | 2 | 45000 |
+
+</div>
+<div>
+
+**2. At the savepoint** (dept 1 raised)
+
+| name | dept_id | salary |
+|---|---|---|
+| Arun | 1 | 91000 |
+| Priya | 1 | 76000 |
+| Karthik | 1 | 61000 |
+| Divya | 1 | 61000 |
+| Rahul | 2 | 80000 |
+| Sneha | 2 | 55000 |
+| Vijay | 2 | 45000 |
+
+</div>
+<div>
+
+**3. After the Sales raise**
+
+| name | dept_id | salary |
+|---|---|---|
+| Arun | 1 | 91000 |
+| Priya | 1 | 76000 |
+| Karthik | 1 | 61000 |
+| Divya | 1 | 61000 |
+| Rahul | 2 | 81000 |
+| Sneha | 2 | 56000 |
+| Vijay | 2 | 46000 |
+
+</div>
+<div>
+
+**4. After ROLLBACK TO + COMMIT**
+
+| name | dept_id | salary |
+|---|---|---|
+| Arun | 1 | 91000 |
+| Priya | 1 | 76000 |
+| Karthik | 1 | 61000 |
+| Divya | 1 | 61000 |
+| Rahul | 2 | 80000 |
+| Sneha | 2 | 55000 |
+| Vijay | 2 | 45000 |
+
+</div>
+</div>
 
 **Notes**
 - DDL (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) causes an **implicit COMMIT** in MySQL.
