@@ -75,6 +75,19 @@ Conflict resolution: last-write-wins (timestamp, may lose data), app-level merge
 | Protects against | Server failure | **Human error** (DROP TABLE is replicated too!) | – |
 | Scales | Reads | – | Writes + storage |
 
+## Scenario
+**"A news site has one database. 95% of the work is reading, and the server is at 90% CPU. If it dies, the site is down."**
+
+- Add **two replicas**. Send reading to them, and writing to the primary.
+- If the primary dies, promote a replica. The site is back in a minute, not hours.
+- **New problem:** an editor publishes an article and doesn't see it (replication lag). Let the editor read from the **primary** for a few seconds after saving.
+- **Still needed:** backups. If somebody deletes all articles, the replicas delete them too.
+
+## Say this in the interview
+> "Replication keeps the same data on several servers. One primary takes writes and the replicas copy its log and serve reads. It gives high availability and more read capacity, but not more write capacity. Asynchronous replication is fast, but replicas can be a little behind, so I send a user's own reads to the primary just after a write. And replication is not a backup."
+
+In MongoDB this is called a **replica set**, with automatic elections: [MongoDB replication](10c_mongodb_basics.md).
+
 ## Questions
 1. **What is replication and why?** Copies of data for availability, read scaling, DR.
 2. **Master-slave vs master-master?** One writer vs many writers (conflicts).

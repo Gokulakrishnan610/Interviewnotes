@@ -1,5 +1,50 @@
 # 10 – SQL vs NoSQL
 
+## 0. What are they?
+
+**SQL (Structured Query Language)** is the language for asking questions to a **relational database**. The data is in **tables** with fixed columns, and tables are connected with keys. In daily talk, "an SQL database" means a relational one: MySQL, PostgreSQL, Oracle.
+
+**NoSQL** means "**Not Only SQL**". It is a group of databases that don't use fixed tables. They were built for very large data, many servers, and data whose shape changes.
+
+**Real life:** SQL is a printed form, where everybody fills in the same boxes. NoSQL is a folder, where each person puts in the papers they have.
+
+### The same user in both
+
+<div class="io">
+<div>
+
+**SQL: `users`**
+
+| id | name | city |
+|---|---|---|
+| 1 | Arun | Chennai |
+| 2 | Priya | NULL |
+
+</div>
+<div>
+
+**SQL: `user_phones`**
+
+| user_id | phone |
+|---|---|
+| 1 | 98400 |
+| 1 | 98411 |
+| 2 | 98422 |
+
+</div>
+</div>
+
+**NoSQL (documents):**
+
+```json
+{ "_id": 1, "name": "Arun", "city": "Chennai", "phones": ["98400", "98411"] }
+{ "_id": 2, "name": "Priya", "phones": ["98422"], "instagram": "@priya" }
+```
+
+- SQL needs a **JOIN** to show a user with phones. NoSQL reads **one document**.
+- Priya has an extra field, `instagram`. In SQL you would need `ALTER TABLE` for everybody.
+- But if a phone must be **unique** or connected to other data, SQL makes that easy and safe.
+
 ## 1. Comparison
 | | SQL (Relational) | NoSQL |
 |---|---|---|
@@ -58,6 +103,24 @@ Product search   → Elasticsearch
 Activity logs    → Cassandra / ClickHouse
 Recommendations  → Graph DB
 ```
+
+## Scenario
+**"You start a company like Swiggy. Which database do you use for each part?"**
+
+| Part | Database | Why |
+|---|---|---|
+| Orders, payments, wallet | **MySQL / PostgreSQL** | Money needs transactions |
+| Restaurant menus | **MongoDB** | Every menu has a different shape and is read as a whole |
+| Where the delivery person is now | **Redis** | Changes every few seconds, only the last value matters |
+| Search "biryani near me" | **Elasticsearch** | Text search with spelling mistakes |
+| All app events and logs | **Cassandra** | Huge number of writes |
+
+**Then say:** "On day one, I would start with **only MySQL**. I would add the others when there is a real need, because every new database is more work to run."
+
+## Say this in the interview
+> "SQL databases store data in related tables with a fixed schema, and they are strong in joins and ACID transactions. NoSQL databases store documents, key-value pairs, wide columns or graphs, with a flexible schema, and they are built to scale across many servers. I choose SQL when the data is structured and correctness matters, like payments. I choose NoSQL when the shape changes often or the scale is very large and the queries are simple. Many real systems use both."
+
+More: [Migrating to NoSQL](10b_rdbms_to_nosql_migration.md), [MongoDB](10c_mongodb_basics.md), [Web app with MongoDB](10d_mongodb_web_app.md).
 
 ## Questions
 1. **SQL vs NoSQL?** Table above.

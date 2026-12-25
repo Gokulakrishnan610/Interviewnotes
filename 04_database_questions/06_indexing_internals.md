@@ -2,6 +2,8 @@
 
 (Basics + syntax: `../03_sql_basics/14_views_and_indexes.md`)
 
+How the trees grow and shrink, step by step, and how files are organized: [File organization and B-trees](06b_file_organization_and_btrees.md).
+
 ## 1. Why disks matter
 Databases read data in **pages** (InnoDB: 16 KB). The goal of an index is to read as **few pages** as possible.
 A full scan of 10 million rows may read ~100k pages; an index lookup reads ~3–4.
@@ -73,6 +75,17 @@ A range on `b` stops use of `c` for seeking.
 - **Invisible index** (MySQL 8) – test dropping an index safely.
 - **Full-text index** – `MATCH(title) AGAINST('database')`.
 - **Spatial index** – geo data.
+
+## Scenario
+**"The login page searches users by email. With 1 crore users it takes 8 seconds. Fix it."**
+
+1. `EXPLAIN SELECT * FROM users WHERE email = '...'` shows `type = ALL`: it reads every row.
+2. Add `CREATE UNIQUE INDEX idx_email ON users(email)`. Now it reads 3 or 4 pages, and the same email can't be used twice.
+3. If the code writes `WHERE LOWER(email) = ...`, the index is **not** used. Save emails in lower case, or create a functional index.
+4. **Trade-off:** each new user is a little slower to insert, because the index changes too.
+
+## Say this in the interview
+> "An index is a sorted B+ tree, like the index of a book. Without it the database reads the whole table. With it, it goes down three or four levels to the row. In InnoDB the primary key index holds the full rows, and other indexes hold the primary key. I add indexes on columns used in WHERE, JOIN and ORDER BY, and check with EXPLAIN. I don't index everything, because every write must update every index."
 
 ## Questions
 1. **How does an index make queries faster?** Sorted B+ tree → O(log n) page reads instead of scanning every page.

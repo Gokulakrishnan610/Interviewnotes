@@ -133,3 +133,27 @@
 116. **SQL injection?** Malicious input changing SQL; prevent with prepared statements.
 117. **Store passwords how?** bcrypt/Argon2 with salt.
 118. **Least privilege?** Give only required permissions.
+
+## Theory extras
+119. **Armstrong's axioms?** Reflexivity, augmentation, transitivity.
+120. **Closure of X?** All columns that X determines.
+121. **Candidate key test?** A minimal set whose closure is all columns.
+122. **Lossless split?** The join gives exactly the old table; the common column is a key of one part.
+123. **5NF?** No join dependency.
+124. **Dense vs sparse index?** One entry per record vs per block.
+125. **B+ tree leaf split?** Copy the middle key up; an inner node moves it up.
+126. **Conflict serializable test?** Precedence graph without a cycle.
+127. **Recoverable schedule?** Commit after the transaction you read from.
+128. **Strict 2PL?** Keep write locks until commit.
+129. **Intention lock?** A sign on the table that rows inside are locked.
+130. **Timestamp protocol?** The older goes first; no waiting, so no deadlock.
+131. **Validation phases?** Read, validate, write.
+132. **Snapshot isolation's weak point?** Write skew.
+133. **Wait-die?** The older waits, the younger is rolled back.
+134. **Deferred vs immediate update?** REDO only vs UNDO and REDO.
+135. **Shadow paging?** New pages plus one pointer switch; no undo, no redo.
+136. **ARIES phases?** Analysis, redo, undo.
+137. **CLR?** A log record for an undo step.
+138. **Replica set?** One primary, several secondaries, automatic election.
+139. **mongos?** The router of a sharded MongoDB cluster.
+140. **Embed or reference?** Read together and small: embed. Large or growing: reference.

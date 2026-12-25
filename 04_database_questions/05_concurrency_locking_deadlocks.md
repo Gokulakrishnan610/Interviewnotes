@@ -1,5 +1,9 @@
 # 05 – Concurrency Control, Locking, Deadlocks
 
+**What is a lock?** A mark on a row or table that says "I'm using this". Real life: the "occupied" sign on a train toilet door. Others wait until it is free.
+
+This page is the practical side. The theory (2PL types, timestamps, validation, wait-die) is in [Concurrency control protocols](05b_concurrency_control_protocols.md).
+
 ## 1. Lock types
 
 | Lock | Others can read? | Others can write? | SQL |
@@ -24,7 +28,7 @@ InnoDB extras: **intention locks** (IS/IX at table level to say "I'll lock rows"
 ## 2. Two-Phase Locking (2PL)
 1. **Growing phase** – only acquire locks.
 2. **Shrinking phase** – only release locks.
-Guarantees conflict-serializability. **Strict 2PL** holds X locks until commit (what real DBs do) → no cascading rollbacks. 2PL can still deadlock.
+Guarantees conflict-serializability. **Strict 2PL** holds X locks until commit (what real DBs do) → no cascading rollbacks. 2PL can still deadlock. All four variants with examples: [protocols page](05b_concurrency_control_protocols.md).
 
 ## 3. Pessimistic vs Optimistic locking
 
@@ -64,13 +68,15 @@ UPDATE acc SET b=b-1 WHERE id=1;        UPDATE acc SET b=b-1 WHERE id=2;
 UPDATE acc SET b=b+1 WHERE id=2; -- waits   UPDATE acc SET b=b+1 WHERE id=1; -- waits → DEADLOCK
 ```
 
+In a real MySQL test of these four statements, T2 got `ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction`. T2 was rolled back, and T1 finished normally.
+
 ### Four necessary conditions (Coffman)
 1. Mutual exclusion 2. Hold and wait 3. No preemption 4. Circular wait – break any one to prevent deadlock.
 
 ### How databases handle it
 - **Detection**: InnoDB builds a **wait-for graph**; on a cycle it rolls back the cheaper transaction (`ERROR 1213: Deadlock found`). `SHOW ENGINE INNODB STATUS` shows the latest deadlock.
 - **Timeout**: `innodb_lock_wait_timeout` (default 50 s).
-- Theory schemes: **wait-die** and **wound-wait** (timestamp-based prevention).
+- Prevention with timestamps: **wait-die** and **wound-wait**, [explained with examples](05b_concurrency_control_protocols.md).
 
 ### How YOU avoid deadlocks
 1. Access rows/tables in the **same order** everywhere (e.g. always lock the lower account id first).
@@ -88,3 +94,6 @@ UPDATE acc SET b=b+1 WHERE id=2; -- waits   UPDATE acc SET b=b+1 WHERE id=1; -- 
    `UNIQUE(show_id, seat_no)` on bookings (DB rejects the second insert), or `SELECT ... FOR UPDATE` on the seat row, or optimistic version check. Mention the unique constraint – it's the simplest and safest.
 2. **Flash sale: 1000 users buy 10 items.** Atomic `UPDATE stock = stock - 1 WHERE stock > 0` + check affected rows; for huge load, decrement in Redis first, queue orders.
 3. **Deadlocks appear in production logs – what do you do?** Read `SHOW ENGINE INNODB STATUS`, find the two statements, make lock order consistent, add missing indexes, shorten transactions, add retry.
+
+## Say this in the interview
+> "Locks stop two transactions from changing the same data at the same time. A shared lock is for reading and an exclusive lock is for writing. InnoDB locks rows, so many users can work together. If conflicts are common, like seat booking, I lock first with SELECT FOR UPDATE. If they are rare, I use a version column. A deadlock is two transactions waiting for each other. The database finds the cycle and rolls one back, and my code retries. I reduce deadlocks by locking rows in the same order and keeping transactions short."

@@ -101,6 +101,8 @@ One big table:
 
 **Prime attribute** = part of some candidate key.
 
+How to find keys with **Armstrong's axioms and closure**: [Functional dependencies and closure](03b_functional_dependencies_and_closure.md).
+
 ## 3. Normal forms
 
 ```mermaid
@@ -115,7 +117,7 @@ flowchart LR
 | **3NF** | 2NF + no non-key column depends on another non-key column | "Nothing but the key" |
 | **BCNF** | For every FD `X → Y`, X is a super key | Stricter 3NF |
 | **4NF** | BCNF + no multi-valued dependencies | |
-| **5NF** | No join dependency | rarely asked |
+| **5NF** | 4NF + no join dependency (cannot be split into smaller tables any more) | rarely asked |
 
 > "Every non-key attribute must depend on **the key** (1NF), **the whole key** (2NF), and **nothing but the key** (3NF), so help me Codd."
 
@@ -449,6 +451,8 @@ A student has one teacher for each subject, and each teacher teaches only one su
 ### 4NF: no independent lists in one table
 
 **Rule:** do not keep two unrelated lists about the same thing in one table.
+This is called a **multivalued dependency (MVD)**, written `emp →→ skill`: one employee has a **set** of skills, and that set does not depend on any other column.
+
 Arun knows 2 skills and speaks 2 languages. The two lists have nothing to do with each other, so every combination must be stored:
 
 <div class="io">
@@ -487,6 +491,81 @@ Arun knows 2 skills and speaks 2 languages. The two lists have nothing to do wit
 </div>
 
 **Fixed:** a new skill needs 1 new row. Before, it needed 2 (one for each language).
+
+| | Functional dependency `A → B` | Multivalued dependency `A →→ B` |
+|---|---|---|
+| One A gives | Exactly **one** B | A **set** of B values |
+| Example | `emp → salary` | `emp →→ skill` |
+| Fixed in | 2NF, 3NF, BCNF | 4NF |
+
+### 5NF: no join dependency
+
+**Rule:** a table is in 5NF if you cannot split it further without losing information. A **join dependency** means the table is exactly the join of three or more smaller tables.
+
+A supplier sells for a company. The business rule is: **if** a supplier works with a company, **and** the company makes a product, **and** the supplier sells that kind of product, **then** the supplier sells that company's product.
+
+<div class="io">
+<div>
+
+**Before: `supply`**
+
+| supplier | company | product |
+|---|---|---|
+| Ravi | Dell | Laptop |
+| Ravi | Dell | Mouse |
+| Ravi | HP | Laptop |
+| Kumar | Dell | Laptop |
+
+</div>
+</div>
+
+Because of that rule, the table can be rebuilt from three smaller ones:
+
+<div class="io">
+<div>
+
+**`supplier_company`**
+
+| supplier | company |
+|---|---|
+| Ravi | Dell |
+| Ravi | HP |
+| Kumar | Dell |
+
+</div>
+<div>
+
+**`company_product`**
+
+| company | product |
+|---|---|
+| Dell | Laptop |
+| Dell | Mouse |
+| HP | Laptop |
+
+</div>
+<div>
+
+**`supplier_product`**
+
+| supplier | product |
+|---|---|
+| Ravi | Laptop |
+| Ravi | Mouse |
+| Kumar | Laptop |
+
+</div>
+</div>
+
+**Why three tables and not two?** Join only the first two, and a false row appears: **Kumar, Dell, Mouse** (Kumar doesn't sell mice). The third table removes it, and we get exactly the 4 original rows.
+
+If the business does **not** have that rule, keep the single table. It is already in 5NF.
+
+| | 4NF | 5NF |
+|---|---|---|
+| Problem | Two independent lists in one table | A three-way rule stored as repeated rows |
+| Split into | 2 tables | 3 or more tables |
+| In real work | Sometimes | Very rare |
 
 ## 5. Denormalization
 Deliberately adding redundancy to make **reads faster** (fewer joins).
@@ -530,6 +609,17 @@ but every change to `order_items` must also update `order_total`.
 | Writes | Faster/simpler | Slower (update copies) |
 | Used in | OLTP (banking, orders) | OLAP, reports, read-heavy systems |
 
+## Scenario
+**"Our orders table has customer name, phone, product name and price in every row. A customer changed the phone number, and now half of the old orders show the old number. What went wrong, and how do you fix it?"**
+
+- **What went wrong:** an **update anomaly**. The phone depends on the customer, not on the order (`order_id → customer_id → phone`), so the table breaks 3NF.
+- **Fix:** move customers and products to their own tables, and keep only `customer_id` and `product_id` in the order tables.
+- **A careful point that impresses:** keep the **price at the time of the order** in `order_items`. It is not a duplicate. The current price can change, but an old bill must not.
+- **How to move safely:** create the new tables, copy the distinct rows, check for customers with two phone numbers, switch the code, then drop the old columns.
+
+## Say this in the interview
+> "Normalization splits tables so that each fact is stored once. In 1NF every cell has one value. In 2NF every column depends on the whole key. In 3NF no column depends on another non-key column. BCNF is stricter: whatever decides something must be a key. 4NF removes independent lists and 5NF removes join dependencies, but in real projects I stop at 3NF or BCNF, and denormalize only when a read is too slow."
+
 ## Questions
 1. **What is normalization? Why?** Organising tables to remove redundancy and insert/update/delete anomalies.
 2. **2NF vs 3NF?** 2NF removes partial dependencies on a composite key; 3NF removes transitive dependencies between non-key columns.
@@ -538,3 +628,6 @@ but every change to `order_items` must also update `order_total`.
 5. **Is a comma-separated list in a column OK?** No – violates 1NF; use a child table.
 6. **When would you denormalize?** Read-heavy dashboards, expensive joins on hot paths, analytics – with a plan to keep data in sync.
 7. **How far do you normalize in practice?** Usually 3NF/BCNF, then selectively denormalize for performance.
+8. **What is a multivalued dependency?** One A gives a set of B values that doesn't depend on the other columns. 4NF removes it.
+9. **4NF vs 5NF?** 4NF removes independent lists by splitting into two tables. 5NF removes join dependencies, which need three or more.
+10. **What is a join dependency?** The table equals the join of several smaller tables.

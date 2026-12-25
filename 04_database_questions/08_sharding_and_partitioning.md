@@ -115,6 +115,19 @@ Bad: `country` (few values, India gets everything), `created_at` (all new writes
 | Servers | usually one | many | many |
 | Scales | query speed/manageability | writes + storage | reads + availability |
 
+## Scenario
+**"Your orders table has 500 crore rows and doesn't fit on one server. You shard it by `country`. After a month, one server is full and the others are empty. Why? What now?"**
+
+- **Why:** 90% of the customers are in India, so 90% of the data went to one shard. `country` has few values and they are not equal.
+- **Better key:** `customer_id` with a hash. It has crores of values and spreads evenly, and "my orders" still asks one shard.
+- **What gets harder:** "total sales today" must ask all shards. Keep a separate summary table for reports.
+- **Moving the data:** create many small logical shards (for example 1024) on a few servers. Later you move whole logical shards, not single rows.
+
+## Say this in the interview
+> "Partitioning splits a table into parts, usually on one server. Sharding puts the parts on different servers, so it scales writes and storage. The shard key matters most: it should have many values, spread the load evenly and appear in most queries. The cost is that joins, transactions and unique ids across shards become hard. So I shard only after indexes, caching and replicas are not enough."
+
+A real test with a good and a bad shard key: [MongoDB sharding](10c_mongodb_basics.md).
+
 ## Questions
 1. **Sharding vs partitioning?** Sharding = horizontal partitioning across machines.
 2. **Horizontal vs vertical partitioning?** Rows vs columns.

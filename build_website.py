@@ -47,7 +47,7 @@ def make_page(path):
         return path.name, f"# {path.name}\n\n```{lang}\n{text.rstrip()}\n```\n"
     heading = re.search(r"^# (.+)$", text, re.M)
     title = heading.group(1) if heading else path.stem
-    title = "Overview" if path.name == "README.md" else re.sub(r"^\d+\s*[–-]\s*", "", title)
+    title = "Overview" if path.name == "README.md" else re.sub(r"^\d+[a-z]?\s*[–-]\s*", "", title)
     return title.replace("`", ""), text
 
 
