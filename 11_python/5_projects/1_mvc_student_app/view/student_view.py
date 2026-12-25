@@ -1,5 +1,5 @@
-# VIEW: everything the user SEES (print) and TYPES (input) is here.
-# No SQL and no business rules here.
+# VIEW: everything the user sees (print) and types (input).
+# No SQL and no decisions here.
 from model.student import Student
 
 
@@ -14,36 +14,31 @@ class StudentView:
         print("4. Update Student")
         print("5. Delete Student")
         print("6. Exit")
-        return self.read_int("Enter choice: ")
+        return self.read_number("Enter choice: ")
 
-    def read_student_details(self):
-        name = input("Name   : ").strip()
-        email = input("Email  : ").strip()
-        age = self.read_int("Age    : ")
-        course = input("Course : ").strip()
+    def read_student(self):
+        name = input("Name   : ")
+        email = input("Email  : ")
+        age = self.read_number("Age    : ")
+        course = input("Course : ")
         return Student(name, email, age, course)
 
     def read_id(self):
-        return self.read_int("Enter student id: ")
+        return self.read_number("Enter student id: ")
+
+    def read_number(self, message):
+        try:
+            return int(input(message))
+        except ValueError:              # the user typed letters
+            return -1
 
     def show_students(self, students):
-        if not students:
+        if len(students) == 0:
             print("No students found.")
             return
-        print(f"{'ID':<5}{'NAME':<15}{'EMAIL':<22}{'AGE':<5}{'COURSE'}")
+        print("ID | NAME | EMAIL | AGE | COURSE")
         for s in students:
-            self.show_student(s)
+            print(s.id, "|", s.name, "|", s.email, "|", s.age, "|", s.course)
 
-    def show_student(self, s):
-        print(f"{s.id:<5}{s.name:<15}{s.email:<22}{s.age:<5}{s.course}")
-
-    def show_message(self, msg):
-        print(msg)
-
-    @staticmethod
-    def read_int(prompt):
-        text = input(prompt).strip()
-        try:
-            return int(text)
-        except ValueError:             # "abc" -> -1 instead of crashing
-            return -1
+    def show_message(self, message):
+        print(message)

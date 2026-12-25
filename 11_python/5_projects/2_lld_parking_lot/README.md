@@ -1,195 +1,362 @@
-# LLD: Design a Parking Lot in Python
+# LLD: Design a Parking Lot in Python (simple version)
 
-The Python version of the [Java parking lot](../../../02_lld_parking_lot/README.md): a classic, small Low-Level Design question. It is plain Python, in memory (no database), and uses easy OOP plus two design patterns (Factory and Strategy).
+The Python version of the [Java parking lot](../../../02_lld_parking_lot/README.md). It uses only the basics: **classes, objects, inheritance, lists, a dictionary, `if` and `for`**. There is nothing to install, no database, and no import except our own files.
+
+If any word here is new, read the [OOP section](../../6_oops/01_class_object_init_self.md) first.
 
 ## 1. The question (as the interviewer says it)
 > Design a parking lot. It has spots for **bikes, cars and trucks**. A vehicle can park only in a spot of its own type. On entry the driver gets a **ticket**. On exit the spot is freed and a **fee** is charged per hour (Bike Rs.10, Car Rs.20, Truck Rs.50; part of an hour = a full hour).
 
 ## 2. How to answer an LLD question (say these steps aloud)
 1. **Clarify requirements**: ask, then write them down.
-2. **Nouns → classes**: Vehicle, Car, Bike, Truck, ParkingSpot, Ticket, ParkingLot.
-3. **Verbs → methods**: park, unpark, find_free_spot, fee.
+2. **Nouns become classes**: Vehicle, Bike, Car, Truck, ParkingSpot, Ticket, ParkingLot.
+3. **Verbs become methods**: park, unpark, find a free spot, calculate the fee.
 4. **Draw the class diagram** (is-a, has-a).
-5. **Write the code** for the core flow.
-6. **Talk about extensions** (floors, payment, concurrency).
+5. **Write the code**, smallest class first.
+6. **Talk about extensions** (floors, payment).
 
-### Requirements we agree on
-- A fixed number of spots per type, given when the lot is created.
-- Park: take the **first free** spot of the matching type and give a ticket; if there is none, reject.
-- Unpark: given a ticket id, free the spot and return the fee.
+**Requirements we agree on**
+- A fixed number of spots for each type.
+- Park: take the first free spot of the same type and give a ticket. If there is none, reject.
+- Unpark: check the ticket, free the spot and return the fee.
 - Show the status of every spot.
-- **Out of scope (say this!):** multiple floors, payment methods, reservations, concurrency.
+- Out of scope (say this!): floors, payment methods, reservations.
 
 ## 3. Class diagram
 
 ```mermaid
 classDiagram
-    class VehicleType {
-        <<enumeration>>
-        BIKE
-        CAR
-        TRUCK
-    }
     class Vehicle {
-        <<abstract>>
-        +number str
-        +type VehicleType
+        +number
+        +type
+        +rate()
     }
-    class Bike
-    class Car
-    class Truck
+    class Bike {
+        +rate() 10
+    }
+    class Car {
+        +rate() 20
+    }
+    class Truck {
+        +rate() 50
+    }
     class ParkingSpot {
-        +spot_id int
-        +type VehicleType
-        +vehicle Vehicle
-        +is_free() bool
+        +id
+        +type
+        +vehicle
+        +is_free()
         +park(vehicle)
-        +remove_vehicle()
+        +leave()
     }
     class Ticket {
-        <<dataclass>>
-        +ticket_id int
-        +vehicle Vehicle
-        +spot ParkingSpot
-        +entry_time datetime
+        +id
+        +vehicle
+        +spot
+        +entry_time
     }
-    class FeeStrategy {
-        <<abstract>>
-        +fee(type, entry, exit) int
-    }
-    class HourlyFee
-    class FlatDayFee
     class ParkingLot {
-        -spots list
-        -active dict
-        -fee_strategy FeeStrategy
-        +park(vehicle, time) Ticket
-        +unpark(ticket_id, time) int
+        +spots list
+        +tickets dict
+        +park(vehicle, entry_time)
+        +unpark(ticket_id, exit_time)
+        +find_free_spot(type)
+        +calculate_fee(ticket, exit_time)
         +show_status()
-        -_find_free_spot(type) ParkingSpot
     }
     Vehicle <|-- Bike
     Vehicle <|-- Car
     Vehicle <|-- Truck
-    Vehicle --> VehicleType
-    ParkingSpot --> VehicleType
-    ParkingSpot o-- Vehicle : holds 0..1
+    ParkingLot *-- ParkingSpot : has many
+    ParkingLot o-- Ticket : has many
+    ParkingSpot o-- Vehicle : holds one or none
     Ticket --> Vehicle
     Ticket --> ParkingSpot
-    ParkingLot *-- ParkingSpot : owns many
-    ParkingLot o-- Ticket : active tickets
-    FeeStrategy <|-- HourlyFee
-    FeeStrategy <|-- FlatDayFee
-    ParkingLot o-- FeeStrategy
 ```
 
 | Arrow | Meaning | In this code |
 |---|---|---|
-| `<\|--` inheritance (is-a) | Car **is a** Vehicle | `class Car(Vehicle)` |
-| `*--` composition (strong has-a) | Spots are created by and live inside the lot | `ParkingLot.__init__` builds them |
-| `o--` aggregation (weak has-a) | A spot holds a vehicle that exists on its own | `spot.park(vehicle)` |
-| `-->` association (uses) | A ticket refers to a vehicle and a spot | fields of `Ticket` |
+| Triangle | **is-a** | `class Car(Vehicle)`: a Car is a Vehicle |
+| Diamond | **has-a** | `self.spots = []`: a ParkingLot has spots |
+| Plain arrow | **uses** | `ticket.vehicle`: a Ticket points to a vehicle |
 
-## 4. Flows
+## 4. The code, class by class
 
-### Park (entry)
+### Step 1: `vehicle.py` (inheritance)
 
-```mermaid
-flowchart TD
-    A[Vehicle arrives] --> B[_find_free_spot vehicle.type]
-    B --> C{spot found?}
-    C -- No --> D[print No spot free<br/>return None]
-    C -- Yes --> E[spot.park vehicle]
-    E --> F[Ticket id, vehicle, spot, entry_time]
-    F --> G["active[id] = ticket"]
-    G --> H[return ticket]
+```python
+# Parent class: what every vehicle has.
+class Vehicle:
+
+    def __init__(self, number, vehicle_type):
+        self.number = number        # "TN01AB1111"
+        self.type = vehicle_type            # "BIKE", "CAR" or "TRUCK"
+
+    def rate(self):                 # price for one hour; each child gives its own
+        return 0
+
+
+# Child classes: a Bike IS A Vehicle.
+class Bike(Vehicle):
+
+    def __init__(self, number):
+        super().__init__(number, "BIKE")
+
+    def rate(self):
+        return 10
+
+
+class Car(Vehicle):
+
+    def __init__(self, number):
+        super().__init__(number, "CAR")
+
+    def rate(self):
+        return 20
+
+
+class Truck(Vehicle):
+
+    def __init__(self, number):
+        super().__init__(number, "TRUCK")
+
+    def rate(self):
+        return 50
 ```
 
-### Unpark (exit)
+- `Vehicle` holds what is common. `Bike`, `Car` and `Truck` only say what is **different**: the type and the rate.
+- `super().__init__(number, "BIKE")` lets the parent save the data.
+- `rate()` is **overridden** in every child.
 
-```mermaid
-sequenceDiagram
-    actor Driver
-    participant Lot as ParkingLot
-    participant Spot as ParkingSpot
-    participant Fee as FeeStrategy
-    Driver->>Lot: unpark(ticket_id, exit_time)
-    Lot->>Lot: active.pop(ticket_id, None)
-    alt ticket not found
-        Lot-->>Driver: -1 (invalid ticket)
-    else found
-        Lot->>Spot: remove_vehicle()
-        Lot->>Fee: fee(type, entry, exit)
-        Fee-->>Lot: amount
-        Lot-->>Driver: fee
-    end
+### Step 2: `parking_spot.py` (encapsulation)
+
+```python
+# One parking spot. It fits only one type of vehicle.
+class ParkingSpot:
+
+    def __init__(self, spot_id, spot_type):
+        self.id = spot_id
+        self.type = spot_type
+        self.vehicle = None         # None = the spot is free
+
+    def is_free(self):
+        return self.vehicle is None
+
+    def park(self, vehicle):
+        self.vehicle = vehicle
+
+    def leave(self):
+        self.vehicle = None
 ```
 
-## 5. Code files
+- `vehicle` is `None` when the spot is free. No extra true/false variable is needed.
+- Other classes don't touch `vehicle` to change it. They call `park` and `leave`.
 
-| File | What it is | Concept |
-|---|---|---|
-| `vehicle.py` | `VehicleType` enum, abstract `Vehicle`, `Bike`/`Car`/`Truck`, `make_vehicle()` | Enum, inheritance, class attributes, **Factory** |
-| `parking_spot.py` | One spot; `vehicle is None` means free | Encapsulation |
-| `ticket.py` | The ticket | `@dataclass` |
-| `fee_strategy.py` | `HourlyFee`, `FlatDayFee` behind `FeeStrategy` | **Strategy**, `abc` |
-| `parking_lot.py` | Park, unpark, status | Composition, dict for O(1) lookup |
-| `main.py` | The demo | — |
+### Step 3: `ticket.py`
 
-Key ideas in the code:
-- **`self.spots` is a list**, searched for the first free spot with `next(generator, None)`.
-- **`self.active` is a dict** `ticket_id → Ticket`, so exit is O(1); `dict.pop(key, None)` removes and returns it, or `None`.
-- **Fee rounding up:** `math.ceil(seconds / 3600)`, so 61 minutes = 2 hours; `max(1, ...)` makes the minimum 1 hour.
-- **Time is passed in** (`entry_time`, `exit_time`) instead of calling `datetime.now()` inside. The demo uses a fixed date, so its output never changes, and tests can "wait" 2 hours instantly.
-- **The fee rule is a Strategy**: the weekend mall lot passes `FlatDayFee(100)` and no line of `ParkingLot` changes.
+```python
+# Given to the driver at entry. Needed at exit to find the spot and the fee.
+class Ticket:
 
-## 6. Run it
+    def __init__(self, ticket_id, vehicle, spot, entry_time):
+        self.id = ticket_id
+        self.vehicle = vehicle
+        self.spot = spot
+        self.entry_time = entry_time        # in minutes
+```
+
+A ticket remembers three things: **which** vehicle, **where** it is, and **when** it came.
+
+### Step 4: `parking_lot.py` (the main class)
+
+```python
+# The main class: it has all the spots and tickets.
+from parking_spot import ParkingSpot
+from ticket import Ticket
+
+
+class ParkingLot:
+
+    def __init__(self, bikes, cars, trucks):
+        self.spots = []             # all ParkingSpot objects
+        self.tickets = {}           # ticket id -> Ticket
+        self.next_ticket_id = 1
+
+        self.add_spots("BIKE", bikes)
+        self.add_spots("CAR", cars)
+        self.add_spots("TRUCK", trucks)
+
+    def add_spots(self, spot_type, count):
+        for i in range(count):
+            spot_id = len(self.spots) + 1
+            self.spots.append(ParkingSpot(spot_id, spot_type))
+
+    def find_free_spot(self, vehicle_type):
+        for spot in self.spots:
+            if spot.type == vehicle_type and spot.is_free():
+                return spot
+        return None                 # no free spot of this type
+
+    # ENTRY: find a spot, park, give a ticket
+    def park(self, vehicle, entry_time):
+        spot = self.find_free_spot(vehicle.type)
+        if spot is None:
+            print("No", vehicle.type, "spot free for", vehicle.number)
+            return None
+
+        spot.park(vehicle)
+        ticket = Ticket(self.next_ticket_id, vehicle, spot, entry_time)
+        self.tickets[ticket.id] = ticket
+        self.next_ticket_id += 1
+        print(f"{vehicle.number} parked at spot {spot.id}, ticket {ticket.id}")
+        return ticket
+
+    # EXIT: check the ticket, free the spot, return the fee
+    def unpark(self, ticket_id, exit_time):
+        if ticket_id not in self.tickets:
+            print("Invalid ticket", ticket_id)
+            return None
+
+        ticket = self.tickets[ticket_id]
+        ticket.spot.leave()
+        del self.tickets[ticket_id]
+
+        fee = self.calculate_fee(ticket, exit_time)
+        print(f"{ticket.vehicle.number} left spot {ticket.spot.id}, fee Rs.{fee}")
+        return fee
+
+    # Part of an hour counts as a full hour. Minimum 1 hour.
+    def calculate_fee(self, ticket, exit_time):
+        minutes = exit_time - ticket.entry_time
+        hours = minutes // 60
+        if minutes % 60 > 0:
+            hours += 1
+        if hours == 0:
+            hours = 1
+        return hours * ticket.vehicle.rate()
+
+    def show_status(self):
+        print("---- Parking Lot ----")
+        for spot in self.spots:
+            if spot.is_free():
+                print(f"Spot {spot.id} [{spot.type}] : FREE")
+            else:
+                print(f"Spot {spot.id} [{spot.type}] : {spot.vehicle.number}")
+```
+
+- **`self.spots` is a list**: a `for` loop finds the first free one.
+- **`self.tickets` is a dictionary** (`ticket id → Ticket`): at exit we find the ticket at once, without a loop.
+- **Fee:** `minutes // 60` gives the full hours. If minutes are left over (`% 60`), add one more hour.
+- **Polymorphism:** `ticket.vehicle.rate()` gives 10, 20 or 50. There is no `if type == "CAR"` anywhere in the fee.
+
+### Step 5: `main.py` (try it)
+
+```python
+# Demo. Run from this folder:  python3 main.py
+# Time is written in minutes to keep it simple: 0 = opening time, 60 = one hour later.
+from parking_lot import ParkingLot
+from vehicle import Bike, Car, Truck
+
+lot = ParkingLot(1, 2, 1)                   # 1 bike, 2 car and 1 truck spot
+
+lot.park(Car("TN01AB1111"), 0)              # ticket 1
+lot.park(Bike("TN02CD2222"), 0)             # ticket 2
+lot.park(Car("TN03EF3333"), 0)              # ticket 3
+lot.park(Car("TN04GH4444"), 10)             # both car spots are full
+lot.park(Truck("TN05IJ5555"), 10)           # ticket 4
+lot.show_status()
+
+lot.unpark(1, 125)                          # 2 h 5 min -> 3 hours x 20
+lot.unpark(2, 30)                           # 30 min    -> 1 hour  x 10
+lot.unpark(99, 130)                         # no such ticket
+
+lot.park(Car("TN04GH4444"), 130)            # now a car spot is free
+lot.show_status()
+```
+
+## 5. Output
 
 ```bash
 cd 11_python/5_projects/2_lld_parking_lot
 python3 main.py
 ```
 
-Output (Python 3.10 or newer):
-
 ```text
-TN01AB1111 parked at spot 2, ticket #1
-TN02CD2222 parked at spot 1, ticket #2
-TN03EF3333 parked at spot 3, ticket #3
+TN01AB1111 parked at spot 2, ticket 1
+TN02CD2222 parked at spot 1, ticket 2
+TN03EF3333 parked at spot 3, ticket 3
 No CAR spot free for TN04GH4444
-TN05IJ5555 parked at spot 4, ticket #4
----- Parking Lot Status ----
+TN05IJ5555 parked at spot 4, ticket 4
+---- Parking Lot ----
 Spot 1 [BIKE] : TN02CD2222
 Spot 2 [CAR] : TN01AB1111
 Spot 3 [CAR] : TN03EF3333
 Spot 4 [TRUCK] : TN05IJ5555
-TN01AB1111 left spot 2, fee = Rs.60
-TN02CD2222 left spot 1, fee = Rs.10
-Invalid ticket #99
-TN04GH4444 parked at spot 2, ticket #5
----- Parking Lot Status ----
+TN01AB1111 left spot 2, fee Rs.60
+TN02CD2222 left spot 1, fee Rs.10
+Invalid ticket 99
+TN04GH4444 parked at spot 2, ticket 5
+---- Parking Lot ----
 Spot 1 [BIKE] : FREE
 Spot 2 [CAR] : TN04GH4444
 Spot 3 [CAR] : TN03EF3333
 Spot 4 [TRUCK] : TN05IJ5555
----- Weekend: flat Rs.100 a day ----
-KA09ZZ0001 parked at spot 1, ticket #1
-KA09ZZ0001 left spot 1, fee = Rs.200
-unknown vehicle type: plane
 ```
 
-## 7. Follow-up questions and short answers
+### The fee, step by step
+
+| Vehicle | In | Out | Minutes | `// 60` | `% 60` | Hours charged | Rate | Fee |
+|---|---|---|---|---|---|---|---|---|
+| Car TN01AB1111 | 0 | 125 | 125 | 2 | 5 | 3 | 20 | **60** |
+| Bike TN02CD2222 | 0 | 30 | 30 | 0 | 30 | 1 | 10 | **10** |
+
+### What is inside after the first five arrivals
+
+| Spot | Type | `vehicle` | Ticket |
+|---|---|---|---|
+| 1 | BIKE | TN02CD2222 | 2 |
+| 2 | CAR | TN01AB1111 | 1 |
+| 3 | CAR | TN03EF3333 | 3 |
+| 4 | TRUCK | TN05IJ5555 | 4 |
+
+TN04GH4444 got no ticket, because both car spots were full.
+
+## 6. Flow
+
+```mermaid
+flowchart TD
+    A[Vehicle arrives] --> B[find_free_spot]
+    B --> C{Spot found?}
+    C -- No --> D[print No spot free]
+    C -- Yes --> E[Park in the spot]
+    E --> F[Make a ticket and save it]
+    F --> G[Driver leaves with the ticket id]
+    G --> H{Is the ticket valid?}
+    H -- No --> I[print Invalid ticket]
+    H -- Yes --> J[Free the spot, delete the ticket]
+    J --> K[Hours x rate = fee]
+```
+
+## 7. Where are the four pillars?
+
+| Pillar | In this project |
+|---|---|
+| Encapsulation | A spot changes only through `park()` and `leave()` |
+| Inheritance | `Bike`, `Car`, `Truck` from `Vehicle` |
+| Polymorphism | `vehicle.rate()` |
+| Abstraction | `main.py` calls only `park` and `unpark`, and doesn't see how a spot is found |
+
+## 8. Follow-up questions and short answers
 
 | Question | Answer |
 |---|---|
-| Multiple floors? | A `ParkingFloor` class with its own list of spots; `ParkingLot` holds a list of floors. |
-| Different pricing (weekend, first hour free)? | Already done: a new `FeeStrategy` subclass (**Strategy pattern**). |
-| A bike in a car spot when bike spots are full? | `_find_free_spot` tries a list of allowed types in order: `{BIKE: [BIKE, CAR], ...}`. |
-| Two gates at the same time? | Guard `park`/`unpark` with a `threading.Lock` so two threads can't take the same spot. |
-| Only one parking lot object? | **Singleton**: override `__new__`, or create one lot in a module and import it. |
-| Faster free-spot search? | Keep a `deque` (or a heap, for "nearest spot") of free spots per type: O(1) instead of a loop. |
-| Payment (cash/card/UPI)? | A `Payment` ABC with `CashPayment`, `CardPayment`, `UpiPayment` (polymorphism, Strategy again). |
-| Save data across restarts? | Add a DAO with SQLite, like the [MVC project](../1_mvc_student_app/README.md). |
+| Add a bus? | One new class `Bus(Vehicle)` with its `rate()`, and one more `add_spots` line. The fee code doesn't change. |
+| Multiple floors? | A `Floor` class with its own list of spots. `ParkingLot` has a list of floors. |
+| Bike in a car spot when bike spots are full? | If `find_free_spot("BIKE")` gives `None`, call `find_free_spot("CAR")`. |
+| Stop anyone from creating a plain `Vehicle`? | Make it an [abstract class](../../6_oops/06_abstraction.md) with `ABC`. |
+| Use the real clock? | `import time` and pass `int(time.time() // 60)`, which is the time in minutes. |
+| Different prices on weekends? | Move the fee into its own class, the [Strategy pattern](../../4_lld_design_patterns/08_strategy.md). |
+| Two gates at the same time? | Use a [lock](../../6_oops/09_threads_functional_type_hints.md) so two cars can't take the same spot. |
+| Keep the data after closing the program? | Save it in a database, like the [student app](../1_mvc_student_app/README.md). |
 
-## 8. 30-second summary to say
-> "I modelled Vehicle as an abstract class with Bike, Car and Truck, and a VehicleType enum; `make_vehicle` is a small factory. ParkingSpot holds at most one vehicle of its type. ParkingLot owns the spots in a list and active tickets in a dict for O(1) exit. On entry it finds the first free matching spot and issues a ticket; on exit it frees the spot and asks a FeeStrategy for the fee, rounding hours up. To extend it I'd add floors, more fee strategies, and a lock for multiple gates."
+## 9. 30-second summary to say
+> "I made a parent class Vehicle with Bike, Car and Truck as children. Each child gives its own hourly rate. A ParkingSpot holds one vehicle or None. The ParkingLot has a list of spots and a dictionary of active tickets. On entry it finds the first free spot of the same type and gives a ticket. On exit it finds the ticket in the dictionary, frees the spot, rounds the hours up and multiplies by the vehicle's rate. To add a new vehicle type, I only add one class."

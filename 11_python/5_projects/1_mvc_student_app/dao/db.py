@@ -1,19 +1,21 @@
-# Gives a database connection from ONE place.
-# To move to MySQL or PostgreSQL later, only this file changes.
-import os
+# Opens the database. To use MySQL later, mainly this file changes.
 import sqlite3
-from pathlib import Path
-
-HERE = Path(__file__).resolve().parent.parent
-DB_PATH = os.environ.get("STUDENT_DB", str(HERE / "college.db"))
 
 
 def get_connection():
-    con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row             # rows can be read by column name: row["name"]
-    return con
+    return sqlite3.connect("college.db")        # the file is created if it doesn't exist
 
 
-def create_tables():
-    with get_connection() as con:
-        con.executescript((HERE / "schema.sql").read_text())
+def create_table():
+    con = get_connection()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS students (
+            id     INTEGER PRIMARY KEY AUTOINCREMENT,
+            name   TEXT NOT NULL,
+            email  TEXT NOT NULL UNIQUE,
+            age    INTEGER,
+            course TEXT
+        )
+    """)
+    con.commit()
+    con.close()

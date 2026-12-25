@@ -1,12 +1,9 @@
-# MODEL: one row of the students table, as a Python object.
-# @dataclass writes __init__, __repr__ and __eq__ for us.
-from dataclasses import dataclass
-
-
-@dataclass
+# MODEL: one student = one row of the table. Only data, no logic.
 class Student:
-    name: str
-    email: str
-    age: int
-    course: str
-    id: int | None = None      # None until the database gives it an id
+
+    def __init__(self, name, email, age, course):
+        self.id = None              # the database gives the id later
+        self.name = name
+        self.email = email
+        self.age = age
+        self.course = course

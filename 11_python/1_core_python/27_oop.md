@@ -1,4 +1,6 @@
-# 27 – Object-Oriented Programming in Python
+# 27 – OOP Quick Summary
+
+**New to OOP?** This page is a fast summary. Start with the full [OOP section](../6_oops/01_class_object_init_self.md): 12 pages from class and object, with `self` explained step by step, Java comparisons and interview questions.
 
 ## Class and object
 A **class** is a blueprint; an **object** is one thing built from it. `__init__` is the constructor; `self` is the object being created or used (Python's `this`, written explicitly).

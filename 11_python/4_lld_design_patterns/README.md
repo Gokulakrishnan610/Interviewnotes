@@ -2,7 +2,7 @@
 
 The same ten patterns as the [Java design patterns](../../06_lld_design_patterns/README.md), written the **Python way**. Every program here was run on Python 3.12, and the output shown is its real output.
 
-Read [OOP in Python](../1_core_python/27_oop.md) and the [OOP interview questions](../3_python_interview/04_oop_questions.md) first.
+Read [OOP in Python](../6_oops/01_class_object_init_self.md) and the [OOP interview questions](../3_python_interview/04_oop_questions.md) first.
 
 ## How Python changes design patterns
 Python has features that Java doesn't, so some patterns become much shorter:
@@ -61,5 +61,5 @@ flowchart TB
 6. **When to use it**, where Python itself uses it, interview questions, try yourself.
 
 ## Projects that use these patterns
-- [Parking lot in Python](../5_projects/2_lld_parking_lot/README.md): Singleton, Factory, Strategy for fees.
+- [Parking lot in Python](../5_projects/2_lld_parking_lot/README.md): simple classes and inheritance, with ideas for where the patterns fit.
 - [Student app (MVC) in Python](../5_projects/1_mvc_student_app/README.md): MVC with a DAO, using SQLite.

@@ -1,14 +1,8 @@
-# The ticket given on entry. A dataclass: just data, no behaviour.
-from dataclasses import dataclass
-from datetime import datetime
-
-from parking_spot import ParkingSpot
-from vehicle import Vehicle
-
-
-@dataclass
+# Given to the driver at entry. Needed at exit to find the spot and the fee.
 class Ticket:
-    ticket_id: int
-    vehicle: Vehicle
-    spot: ParkingSpot
-    entry_time: datetime
+
+    def __init__(self, ticket_id, vehicle, spot, entry_time):
+        self.id = ticket_id
+        self.vehicle = vehicle
+        self.spot = spot
+        self.entry_time = entry_time        # in minutes

@@ -2,7 +2,7 @@
 
 At Zoho (and many other companies) the coding rounds say **"any language"**. Python lets you write the same solution in about half the lines of Java: no class, no `main`, no types, no `Scanner`. This guide takes you from zero to exam-ready, A to Z.
 
-Read the parts in order: **Core Python → DSA patterns → Interview questions → LLD → Projects**.
+Read the parts in order: **Core Python → DSA patterns → OOP → Interview questions → LLD → Projects**.
 
 ```mermaid
 flowchart LR
@@ -55,7 +55,7 @@ The built-in functions and the math module come first, because every later page 
 | 24 | [Searching and sorting](1_core_python/24_searching_and_sorting.md) | Big-O, binary search, bubble/selection/insertion/merge/quick sort |
 | 25 | [Linked list](1_core_python/25_linked_list.md) | Node, insert, delete, reverse, doubly and circular lists |
 | 26 | [Stack and queue](1_core_python/26_stack_and_queue.md) | list as stack, `deque` as queue |
-| 27 | [OOP](1_core_python/27_oop.md) | Classes, the 4 pillars, dunder methods, a mini project |
+| 27 | [OOP](1_core_python/27_oop.md) | A one-page summary. The full version is [Part 6](6_oops/01_class_object_init_self.md) |
 | 28 | [Exceptions and files](1_core_python/28_exceptions_and_files.md) | try-except-else-finally, custom errors, reading files |
 
 ## Part 2: DSA patterns (`2_dsa_patterns/`)
@@ -89,10 +89,28 @@ The ten design patterns (Factory, Singleton, Builder, Prototype, Adapter, Decora
 ## Part 5: Projects (`5_projects/`)
 | Project | What it shows |
 |---|---|
-| [Student app (MVC + SQLite)](5_projects/1_mvc_student_app/README.md) | Model, View, Controller and a DAO; full CRUD with `sqlite3`; nothing to install |
-| [Parking lot (LLD)](5_projects/2_lld_parking_lot/README.md) | Classes, enum, dataclass, Factory and Strategy patterns; the classic LLD question |
+| [Student app (MVC + SQLite)](5_projects/1_mvc_student_app/README.md) | Model, View, Controller and a DAO in simple code; full CRUD with SQLite; nothing to install |
+| [Parking lot (LLD)](5_projects/2_lld_parking_lot/README.md) | Simple classes and inheritance, one class at a time; the classic LLD question |
 
-## Suggested plan (about 3 weeks, 2–3 hours a day)
+## Part 6: OOP (`6_oops/`)
+The same order as the Java OOP pages, starting from class and object. Every page has a **Java vs Python** table, a solved problem and its own interview questions. On the site it comes after the DSA patterns.
+
+| # | File | What you learn |
+|---|---|---|
+| 01 | [Class, object, `__init__`, `self`](6_oops/01_class_object_init_self.md) | What `self` is, step by step, and the common mistakes |
+| 02 | [Class variables and methods](6_oops/02_class_variables_and_methods.md) | Shared data, `@classmethod`, `@staticmethod` |
+| 03 | [Encapsulation](6_oops/03_encapsulation.md) | `_x`, `__x`, getters, `@property` |
+| 04 | [Inheritance](6_oops/04_inheritance.md) | `super()`, multiple inheritance, MRO |
+| 05 | [Polymorphism](6_oops/05_polymorphism.md) | Overriding, duck typing, why there is no overloading |
+| 06 | [Abstraction](6_oops/06_abstraction.md) | `ABC`, `@abstractmethod`, interfaces |
+| 07 | [Special methods](6_oops/07_special_methods.md) | `__str__`, `__eq__`, `__hash__`, sorting, copying |
+| 08 | [Exception handling](6_oops/08_exception_handling.md) | try-except-else-finally, `raise`, your own exception |
+| 09 | [Threads, lambda, type hints](6_oops/09_threads_functional_type_hints.md) | Locks, the GIL, comprehensions |
+| 10 | [SOLID and a mini project](6_oops/10_solid_and_mini_project.md) | Five rules, Singleton, a library system |
+| 11 | [**Java vs Python OOP**](6_oops/11_java_vs_python_oop.md) | Every difference, and one program in both languages |
+| 12 | [Interview questions](6_oops/12_interview_questions.md) | Quick answers and guess the output |
+
+## Suggested plan (about 4 weeks, 2–3 hours a day)
 
 | Days | Study | You are ready to move on when |
 |---|---|---|
@@ -102,7 +120,8 @@ The ten design patterns (Factory, Singleton, Builder, Prototype, Adapter, Decora
 | 7–8 | Core 23–28 | You can write a linked list and a class without looking |
 | 9–17 | DSA 01–14, about two patterns a day | You can name the pattern from the clue |
 | 18–19 | DSA 16 (Zoho-style) | Each problem in under 20 minutes |
-| 20–21 | Interview 01–07 | You can answer the rapid-fire list out loud |
-| 22–25 | LLD 01–11 and both projects | You can explain each project in 60 seconds and name the patterns |
+| 20–22 | OOP 01–12 | You can explain `self` and the four pillars, and write the library project |
+| 23–24 | Interview 01–07 | You can answer the rapid-fire list out loud |
+| 25–28 | LLD 01–11 and both projects | You can explain each project in 60 seconds and name the patterns |
 
 **Coming from Java?** The [Java guide](../05_java/README.md) has the same DSA problems in Java, so you can compare the two side by side.

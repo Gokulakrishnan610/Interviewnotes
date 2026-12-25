@@ -1,43 +1,37 @@
-# Student Management – Python MVC CRUD with SQLite
+# Student Management – Python MVC CRUD (simple version)
 
-The Python version of the [Java MVC student app](../../../01_mvc_crud_student/README.md). It is a small **backend-only** console project: you type a menu choice, and the program does **C**reate / **R**ead / **U**pdate / **D**elete on a database table.
+The Python version of the [Java MVC student app](../../../01_mvc_crud_student/README.md). You type a menu choice, and the program **C**reates, **R**eads, **U**pdates or **D**eletes a student in a database table.
 
-It uses **SQLite** through Python's built-in `sqlite3` module, so there is **nothing to install**: no MySQL server, no driver jar. The database is one file, `college.db`, created on the first run. The code is plain Python: classes, a dataclass, dicts, `input()`, f-strings, `try/except`, `with`.
+It uses only the basics: **classes, objects, lists, `if`, `while`, `input` and `print`**. The database is **SQLite**, which comes with Python, so there is **nothing to install**. It is one file, `college.db`, created on the first run.
 
----
+If any word here is new, read the [OOP section](../../6_oops/01_class_object_init_self.md) first.
 
-## 1. Folder structure
-
-```
-1_mvc_student_app/
-├── schema.sql                      <- creates the table (run automatically)
-├── main.py                         <- entry point: creates and connects the objects
-├── model/
-│   └── student.py                  <- MODEL: a @dataclass, one row of the table
-├── dao/
-│   ├── db.py                       <- gives a database connection, creates tables
-│   └── student_dao.py              <- all SQL lives here (CRUD methods)
-├── controller/
-│   └── student_controller.py       <- CONTROLLER: validation and decisions
-└── view/
-    └── student_view.py             <- VIEW: input() and print()
-```
-
-## 2. What is MVC? (the one-line answer)
+## 1. What is MVC?
 
 > **MVC splits a program into three parts so each has one job:** **Model** = data, **View** = what the user sees, **Controller** = connects them and decides what to do.
 
-| Part | In this project | Its only job | It must not |
+**Real life, a restaurant:** the menu card and the plate are the **View**, the waiter is the **Controller**, and the kitchen store is the **Model**. You never walk into the kitchen yourself.
+
+| Part | File | Its only job | It must not |
 |---|---|---|---|
-| Model | `Student` (+ `StudentDAO` for DB access) | Hold data, read and write the DB | print, or read the keyboard |
-| View | `StudentView` | Print menus and results, read input | write SQL or make decisions |
-| Controller | `StudentController` | Take input → validate → call the DAO → send the result to the view | write SQL or call `print` |
+| Model | `model/student.py` | Hold the data of one student | Print or read the keyboard |
+| DAO (part of the model side) | `dao/student_dao.py` | All the SQL | Print or decide |
+| View | `view/student_view.py` | `print` and `input` | Write SQL or decide |
+| Controller | `controller/student_controller.py` | Check the input and call the others | Write SQL or `print` |
 
-**Why?** Each part is small; you can swap the console view for a Flask web page, or SQLite for MySQL, without touching the other parts; each part can be tested alone; a team can work on different parts.
+**Why?** Each part is small and easy to understand. You can change the screen without touching the database code, and change the database without touching the screen.
 
-**Where does the DAO fit?** It is part of the Model layer. "I put all the SQL in a DAO so it lives in exactly one place."
+```
+1_mvc_student_app/
+├── main.py                         <- start here
+├── model/student.py                <- MODEL
+├── dao/db.py                       <- opens the database, creates the table
+├── dao/student_dao.py              <- all SQL
+├── view/student_view.py            <- VIEW
+└── controller/student_controller.py  <- CONTROLLER
+```
 
-## 3. Architecture
+## 2. How the parts talk
 
 ```mermaid
 flowchart LR
@@ -59,116 +53,309 @@ flowchart LR
     V -- prints --> U
 ```
 
-## 4. Class diagram
+## 3. The table
 
-```mermaid
-classDiagram
-    class Student {
-        <<dataclass>>
-        +name str
-        +email str
-        +age int
-        +course str
-        +id int
-    }
-    class StudentView {
-        +show_menu() int
-        +read_student_details() Student
-        +read_id() int
-        +show_students(list)
-        +show_message(str)
-        +read_int(prompt)$ int
-    }
-    class StudentController {
-        -view StudentView
-        -dao StudentDAO
-        +start()
-        +add_student()
-        +view_all_students()
-        +search_student()
-        +update_student()
-        +delete_student()
-    }
-    class StudentDAO {
-        +add_student(Student) bool
-        +get_all_students() list
-        +get_student_by_id(int) Student
-        +update_student(Student) bool
-        +delete_student(int) bool
-    }
-    class db {
-        <<module>>
-        +get_connection() Connection
-        +create_tables()
-    }
-    StudentController --> StudentView : has-a
-    StudentController --> StudentDAO : has-a
-    StudentDAO ..> db : uses
-    StudentDAO ..> Student : maps rows to
-    StudentView ..> Student : displays
+| Column | Rule | Meaning |
+|---|---|---|
+| `id` | `PRIMARY KEY AUTOINCREMENT` | The database gives 1, 2, 3 ... |
+| `name` | `NOT NULL` | Must have a value |
+| `email` | `NOT NULL UNIQUE` | Two students can't share one |
+| `age` | | A number |
+| `course` | | Text |
+
+## 4. The code, file by file
+
+### Step 1: `model/student.py`
+
+```python
+# MODEL: one student = one row of the table. Only data, no logic.
+class Student:
+
+    def __init__(self, name, email, age, course):
+        self.id = None              # the database gives the id later
+        self.name = name
+        self.email = email
+        self.age = age
+        self.course = course
 ```
 
-`main.py` creates the view and the DAO and **passes them into** the controller: this is **dependency injection** (the simple version, with no framework).
+One object = one row of the table. A new student has no id until the database gives one.
 
-## 5. Database
+### Step 2: `dao/db.py`
 
-```sql
-CREATE TABLE IF NOT EXISTS students (
-    id     INTEGER PRIMARY KEY AUTOINCREMENT,
-    name   TEXT    NOT NULL,
-    email  TEXT    NOT NULL UNIQUE,
-    age    INTEGER CHECK (age > 0),
-    course TEXT
-);
+```python
+# Opens the database. To use MySQL later, mainly this file changes.
+import sqlite3
+
+
+def get_connection():
+    return sqlite3.connect("college.db")        # the file is created if it doesn't exist
+
+
+def create_table():
+    con = get_connection()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS students (
+            id     INTEGER PRIMARY KEY AUTOINCREMENT,
+            name   TEXT NOT NULL,
+            email  TEXT NOT NULL UNIQUE,
+            age    INTEGER,
+            course TEXT
+        )
+    """)
+    con.commit()
+    con.close()
 ```
 
-| Keyword | Meaning |
-|---|---|
-| `PRIMARY KEY AUTOINCREMENT` | The database gives 1, 2, 3 ... automatically; we read it back with `cursor.lastrowid` |
-| `NOT NULL` | The column must have a value |
-| `UNIQUE` | Two students can't share an email (the insert raises `sqlite3.IntegrityError`) |
-| `CHECK (age > 0)` | A rule the database itself enforces |
+`IF NOT EXISTS` means running the app again doesn't remove the old data.
 
-## 6. File-by-file walkthrough
+### Step 3: `dao/student_dao.py`
 
-### `model/student.py`
-A `@dataclass` writes `__init__`, `__repr__` and `__eq__` from the fields. `id: int | None = None` means a new student has no id until the database gives one. (In Java this is the POJO with getters and setters; Python doesn't need getters.)
+```python
+# DAO (Data Access Object): all the SQL is here and nowhere else.
+# Every method: open -> run the SQL -> commit if data changed -> close.
+import sqlite3
 
-### `dao/db.py`
-- `sqlite3.connect(path)` opens (or creates) the database file.
-- `con.row_factory = sqlite3.Row` lets the DAO read `row["name"]` instead of `row[1]`.
-- The path can be changed with the `STUDENT_DB` environment variable (handy for tests).
-- To move to MySQL, only this file changes (use `mysql-connector-python` or `pymysql`; the placeholder becomes `%s`).
+from dao.db import get_connection
+from model.student import Student
 
-### `dao/student_dao.py`: the 4 steps of every DAO method
-1. Write SQL with `?` placeholders.
-2. `with get_connection() as con:` opens a transaction that **commits on success and rolls back on an exception**.
-3. `con.execute(sql, (values,))`; the values go separately from the SQL, which **prevents SQL injection**.
-4. Map rows to `Student` objects (`fetchall()` for many, `fetchone()` for one), or check `cursor.rowcount` for update and delete.
+
+class StudentDAO:
+
+    # CREATE
+    def add_student(self, s):
+        con = get_connection()
+        try:
+            sql = "INSERT INTO students (name, email, age, course) VALUES (?, ?, ?, ?)"
+            cur = con.execute(sql, (s.name, s.email, s.age, s.course))
+            con.commit()                        # save the change
+            s.id = cur.lastrowid                # the id the database gave
+            return True
+        except sqlite3.IntegrityError:          # the email is already used
+            return False
+        finally:
+            con.close()                         # always close
+
+    # READ all
+    def get_all_students(self):
+        con = get_connection()
+        rows = con.execute("SELECT id, name, email, age, course FROM students").fetchall()
+        con.close()
+
+        students = []
+        for row in rows:
+            students.append(self.make_student(row))
+        return students
+
+    # READ one
+    def get_student_by_id(self, student_id):
+        con = get_connection()
+        sql = "SELECT id, name, email, age, course FROM students WHERE id = ?"
+        row = con.execute(sql, (student_id,)).fetchone()
+        con.close()
+
+        if row is None:
+            return None
+        return self.make_student(row)
+
+    # UPDATE
+    def update_student(self, s):
+        con = get_connection()
+        try:
+            sql = "UPDATE students SET name = ?, email = ?, age = ?, course = ? WHERE id = ?"
+            cur = con.execute(sql, (s.name, s.email, s.age, s.course, s.id))
+            con.commit()
+            return cur.rowcount > 0             # how many rows changed
+        except sqlite3.IntegrityError:
+            return False
+        finally:
+            con.close()
+
+    # DELETE
+    def delete_student(self, student_id):
+        con = get_connection()
+        cur = con.execute("DELETE FROM students WHERE id = ?", (student_id,))
+        con.commit()
+        con.close()
+        return cur.rowcount > 0
+
+    # (1, "Arun", "arun@mail.com", 21, "CSE")  ->  Student object
+    def make_student(self, row):
+        s = Student(row[1], row[2], row[3], row[4])
+        s.id = row[0]
+        return s
+```
+
+Every method follows the same steps: **open → run the SQL → commit → close**.
+
+- **`?`** is a place for a value. The values go separately, so typed text can never become part of the SQL. This stops **SQL injection**. Never build SQL with f-strings.
+- **`commit()`** saves the change. Without it, the change is lost. `SELECT` doesn't need it.
+- **`fetchall()`** gives all rows. **`fetchone()`** gives one row, or `None`.
+- **`(student_id,)`** has a comma because `execute` needs a tuple, even for one value.
+- **`finally`** closes the database even if there was an error.
 
 | CRUD | Method | SQL | Returns |
 |---|---|---|---|
-| Create | `add_student(s)` | `INSERT INTO students (...) VALUES (?, ?, ?, ?)` | `True`/`False`, and sets `s.id` |
-| Read all | `get_all_students()` | `SELECT * FROM students ORDER BY id` | list of `Student` |
-| Read one | `get_student_by_id(sid)` | `SELECT * FROM students WHERE id = ?` | `Student` or `None` |
-| Update | `update_student(s)` | `UPDATE students SET ... WHERE id = ?` | `True` if a row changed |
-| Delete | `delete_student(sid)` | `DELETE FROM students WHERE id = ?` | `True` if a row was deleted |
+| Create | `add_student(s)` | `INSERT` | `True` or `False` |
+| Read all | `get_all_students()` | `SELECT` | A list of students |
+| Read one | `get_student_by_id(id)` | `SELECT ... WHERE id = ?` | A student or `None` |
+| Update | `update_student(s)` | `UPDATE ... WHERE id = ?` | `True` or `False` |
+| Delete | `delete_student(id)` | `DELETE ... WHERE id = ?` | `True` or `False` |
 
-**Never** build SQL with f-strings: `f"... WHERE name = '{name}'"` lets input like `x' OR '1'='1` change the query.
+### Step 4: `view/student_view.py`
 
-### `controller/student_controller.py`
-- The menu uses a **dict of methods** (`{1: self.add_student, ...}`) instead of a long `if-elif`: the Pythonic switch.
-- **Validation lives here** (name and email required, age > 0): it is a business rule.
-- Update first checks that the student exists before asking for new details.
+```python
+# VIEW: everything the user sees (print) and types (input).
+# No SQL and no decisions here.
+from model.student import Student
 
-### `view/student_view.py`
-- `read_int` wraps `int(input())` in `try/except ValueError`, so typing `abc` returns `-1` instead of crashing.
-- f-string widths such as `{s.name:<15}` print a neat table (left-aligned, width 15).
 
-### `main.py`
-Creates the tables, builds the objects and calls `start()`. The `if __name__ == "__main__":` guard means importing `main` (for tests) doesn't start the menu.
+class StudentView:
 
-## 7. One request end to end: add a student
+    def show_menu(self):
+        print()
+        print("===== Student Management =====")
+        print("1. Add Student")
+        print("2. View All Students")
+        print("3. Search Student by ID")
+        print("4. Update Student")
+        print("5. Delete Student")
+        print("6. Exit")
+        return self.read_number("Enter choice: ")
+
+    def read_student(self):
+        name = input("Name   : ")
+        email = input("Email  : ")
+        age = self.read_number("Age    : ")
+        course = input("Course : ")
+        return Student(name, email, age, course)
+
+    def read_id(self):
+        return self.read_number("Enter student id: ")
+
+    def read_number(self, message):
+        try:
+            return int(input(message))
+        except ValueError:              # the user typed letters
+            return -1
+
+    def show_students(self, students):
+        if len(students) == 0:
+            print("No students found.")
+            return
+        print("ID | NAME | EMAIL | AGE | COURSE")
+        for s in students:
+            print(s.id, "|", s.name, "|", s.email, "|", s.age, "|", s.course)
+
+    def show_message(self, message):
+        print(message)
+```
+
+`read_number` returns `-1` if the user types letters, so the program doesn't crash.
+
+### Step 5: `controller/student_controller.py`
+
+```python
+# CONTROLLER: the brain in the middle.
+# Asks the view for input, checks it, calls the DAO, and tells the view what to show.
+class StudentController:
+
+    def __init__(self, view, dao):
+        self.view = view
+        self.dao = dao
+
+    def start(self):
+        while True:
+            choice = self.view.show_menu()
+            if choice == 1:
+                self.add_student()
+            elif choice == 2:
+                self.view_all_students()
+            elif choice == 3:
+                self.search_student()
+            elif choice == 4:
+                self.update_student()
+            elif choice == 5:
+                self.delete_student()
+            elif choice == 6:
+                self.view.show_message("Bye!")
+                break
+            else:
+                self.view.show_message("Invalid choice. Try again.")
+
+    def is_valid(self, s):
+        if s.name == "" or s.email == "":
+            self.view.show_message("Name and email are required.")
+            return False
+        if s.age <= 0:
+            self.view.show_message("Age must be positive.")
+            return False
+        return True
+
+    def add_student(self):
+        s = self.view.read_student()
+        if not self.is_valid(s):
+            return
+        if self.dao.add_student(s):
+            self.view.show_message(f"Student added with id {s.id}.")
+        else:
+            self.view.show_message("This email is already used.")
+
+    def view_all_students(self):
+        students = self.dao.get_all_students()
+        self.view.show_students(students)
+
+    def search_student(self):
+        student_id = self.view.read_id()
+        s = self.dao.get_student_by_id(student_id)
+        if s is None:
+            self.view.show_message("No student found.")
+        else:
+            self.view.show_students([s])
+
+    def update_student(self):
+        student_id = self.view.read_id()
+        if self.dao.get_student_by_id(student_id) is None:
+            self.view.show_message("No student found.")
+            return
+        s = self.view.read_student()
+        s.id = student_id
+        if not self.is_valid(s):
+            return
+        if self.dao.update_student(s):
+            self.view.show_message("Student updated.")
+        else:
+            self.view.show_message("This email is already used.")
+
+    def delete_student(self):
+        student_id = self.view.read_id()
+        if self.dao.delete_student(student_id):
+            self.view.show_message("Student deleted.")
+        else:
+            self.view.show_message("No student found.")
+```
+
+The checks (name is required, age is positive) live here, because they are **decisions**.
+
+### Step 6: `main.py`
+
+```python
+# Starts the app. Run from this folder:  python3 main.py
+from controller.student_controller import StudentController
+from dao.db import create_table
+from dao.student_dao import StudentDAO
+from view.student_view import StudentView
+
+create_table()
+view = StudentView()
+dao = StudentDAO()
+controller = StudentController(view, dao)
+controller.start()
+```
+
+`main.py` creates the view and the DAO and **gives them** to the controller. This is called **dependency injection**.
+
+## 5. One request from start to end: add a student
 
 ```mermaid
 sequenceDiagram
@@ -179,10 +366,10 @@ sequenceDiagram
     participant DB as SQLite
     User->>View: chooses 1
     View-->>Ctrl: show_menu() returns 1
-    Ctrl->>View: read_student_details()
+    Ctrl->>View: read_student()
     User->>View: types name, email, age, course
     View-->>Ctrl: Student(name, email, age, course)
-    Ctrl->>Ctrl: validate
+    Ctrl->>Ctrl: is_valid(student)
     Ctrl->>DAO: add_student(student)
     DAO->>DB: INSERT ... VALUES (?, ?, ?, ?)
     DB-->>DAO: new id
@@ -190,14 +377,14 @@ sequenceDiagram
     Ctrl->>View: show_message("Student added with id 1.")
 ```
 
-## 8. How to run
+## 6. Run it
 
 ```bash
 cd 11_python/5_projects/1_mvc_student_app
 python3 main.py
 ```
 
-Needs Python 3.10 or newer (for the `int | None` type hint). A real session (the menu, shown once here, is printed before every choice):
+A real session. The menu is printed before every choice, but it is shown only once here:
 
 ```text
 ===== Student Management =====
@@ -213,6 +400,7 @@ Email  : arun@mail.com
 Age    : 21
 Course : CSE
 Student added with id 1.
+
 Enter choice: 1
 Name   : Divya
 Email  : divya@mail.com
@@ -224,8 +412,7 @@ Name   : Copy
 Email  : arun@mail.com
 Age    : 22
 Course : IT
-DB error: UNIQUE constraint failed: students.email
-Could not add student.
+This email is already used.
 Enter choice: 1
 Name   : Kid
 Email  : kid@mail.com
@@ -233,42 +420,46 @@ Age    : 0
 Course : CSE
 Age must be positive.
 Enter choice: 2
-ID   NAME           EMAIL                 AGE  COURSE
-1    Arun           arun@mail.com         21   CSE
-2    Divya          divya@mail.com        20   ECE
+ID | NAME | EMAIL | AGE | COURSE
+1 | Arun | arun@mail.com | 21 | CSE
+2 | Divya | divya@mail.com | 20 | ECE
+Enter choice: 3
+Enter student id: 2
+ID | NAME | EMAIL | AGE | COURSE
+2 | Divya | divya@mail.com | 20 | ECE
 Enter choice: 4
 Enter student id: 1
-Enter new details:
 Name   : Arun Kumar
 Email  : arun.k@mail.com
 Age    : 22
 Course : CSE
-Student updated successfully.
+Student updated.
 Enter choice: 5
 Enter student id: 2
-Student deleted successfully.
+Student deleted.
 Enter choice: 5
 Enter student id: 9
-No student found with id 9
+No student found.
 Enter choice: abc
 Invalid choice. Try again.
 Enter choice: 2
-ID   NAME           EMAIL                 AGE  COURSE
-1    Arun Kumar     arun.k@mail.com       22   CSE
+ID | NAME | EMAIL | AGE | COURSE
+1 | Arun Kumar | arun.k@mail.com | 22 | CSE
 Enter choice: 6
 Bye!
 ```
 
-## 9. Interview questions
-1. **What is MVC, and why use it?** Section 2.
-2. **Where is the business logic?** In the controller (validation). The DAO only talks to the database.
-3. **What is a DAO, and why separate it?** All SQL in one class; change the database without touching the rest.
-4. **How do you prevent SQL injection in Python?** Parameterised queries: `execute(sql, params)` with `?` (sqlite3) or `%s` (MySQL drivers). Never f-strings.
-5. **What does `with connection:` do in sqlite3?** Commits the transaction if the block succeeds, rolls back if it raises. (It does **not** close the connection.)
-6. **`fetchone` vs `fetchall` vs iterating the cursor?** One row or `None` vs a list of all rows vs one row at a time (best for big results).
-7. **SQLite vs MySQL?** SQLite is a library and a file: no server, great for small apps, tests and mobile. MySQL is a server for many users writing at once.
-8. **How would you make it a web app?** Replace `StudentView` with Flask or FastAPI routes that return HTML or JSON; the controller, DAO and model stay. (In Django, the ORM replaces the DAO.)
-9. **How would you improve it?** A `StudentService` layer, an ORM such as SQLAlchemy, unit tests that point `STUDENT_DB` at a temporary file, search by name, pagination with `LIMIT ? OFFSET ?`, logging instead of `print` in the DAO.
+## 7. Interview questions
+1. **What is MVC, and why use it?** Three parts with one job each. It is easier to read, change and test.
+2. **Where is the validation?** In the controller.
+3. **What is a DAO?** A class that has all the SQL. The rest of the program doesn't know which database is used.
+4. **How do you prevent SQL injection?** Use `?` and pass the values separately.
+5. **What does `commit()` do?** Saves the changes permanently.
+6. **`fetchone` vs `fetchall`?** One row or `None`; a list of all rows.
+7. **How do you handle a duplicate email?** The column is `UNIQUE`, so the database raises `IntegrityError`. The DAO catches it and returns `False`.
+8. **SQLite vs MySQL?** SQLite is one file with no server, good for small apps. MySQL is a server for many users at once.
+9. **How would you move to MySQL?** Change the connection in `db.py`, the `AUTOINCREMENT` word, the error class, and `?` to `%s` in the DAO. The view and the controller stay the same.
+10. **How would you make it a web app?** Replace the view with Flask web pages. The model and the DAO stay the same.
 
-## 10. 60-second explanation (say this in the interview)
-> "I built a student management system in Python using MVC with SQLite. **Student** is a dataclass. **StudentDAO** holds all the SQL for add, list, search, update and delete; it uses parameterised queries to prevent SQL injection and maps rows into Student objects. **db.py** gives connections from one place, so moving to MySQL changes one file. **StudentView** does all input and printing. **StudentController** sits in the middle: it reads the choice, validates the input, calls the DAO and tells the view what to show. Because the layers are separate, I could swap the console for a Flask front end without touching the database code."
+## 8. 60-second explanation (say this in the interview)
+> "I built a student management app in Python with MVC and SQLite. The **Student** class holds the data. **StudentDAO** has all the SQL for add, list, search, update and delete, and it uses question marks for the values to stop SQL injection. **StudentView** does all the input and printing. **StudentController** is in the middle: it reads the choice, checks the input, calls the DAO and tells the view what to show. Because the parts are separate, I can change the screen or the database without rewriting the rest."

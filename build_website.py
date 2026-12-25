@@ -22,6 +22,7 @@ SECTIONS = [
     ("Python", "Start here", "11_python", False),
     ("Python", "Core Python", "11_python/1_core_python", True),
     ("Python", "DSA patterns", "11_python/2_dsa_patterns", True),
+    ("Python", "OOP", "11_python/6_oops", True),
     ("Python", "Python interview questions", "11_python/3_python_interview", True),
     ("JavaScript and React", "JavaScript questions", "09_javascript", True),
     ("JavaScript and React", "React questions", "10_react", True),
@@ -47,7 +48,7 @@ def make_page(path):
     heading = re.search(r"^# (.+)$", text, re.M)
     title = heading.group(1) if heading else path.stem
     title = "Overview" if path.name == "README.md" else re.sub(r"^\d+\s*[–-]\s*", "", title)
-    return title, text
+    return title.replace("`", ""), text
 
 
 pages = []

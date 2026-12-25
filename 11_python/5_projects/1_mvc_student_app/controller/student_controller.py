@@ -1,35 +1,32 @@
 # CONTROLLER: the brain in the middle.
-# 1. asks the View for input  2. validates it  3. calls the DAO  4. tells the View what to show
-# It never writes SQL and never calls print() directly.
-
-
+# Asks the view for input, checks it, calls the DAO, and tells the view what to show.
 class StudentController:
 
-    def __init__(self, view, dao):         # dependency injection: given, not created here
+    def __init__(self, view, dao):
         self.view = view
         self.dao = dao
 
     def start(self):
-        actions = {                         # a dict of methods instead of a long if-elif
-            1: self.add_student,
-            2: self.view_all_students,
-            3: self.search_student,
-            4: self.update_student,
-            5: self.delete_student,
-        }
         while True:
             choice = self.view.show_menu()
-            if choice == 6:
+            if choice == 1:
+                self.add_student()
+            elif choice == 2:
+                self.view_all_students()
+            elif choice == 3:
+                self.search_student()
+            elif choice == 4:
+                self.update_student()
+            elif choice == 5:
+                self.delete_student()
+            elif choice == 6:
                 self.view.show_message("Bye!")
                 break
-            action = actions.get(choice)
-            if action:
-                action()
             else:
                 self.view.show_message("Invalid choice. Try again.")
 
-    def _valid(self, s):
-        if not s.name or not s.email:
+    def is_valid(self, s):
+        if s.name == "" or s.email == "":
             self.view.show_message("Name and email are required.")
             return False
         if s.age <= 0:
@@ -38,43 +35,43 @@ class StudentController:
         return True
 
     def add_student(self):
-        s = self.view.read_student_details()
-        if not self._valid(s):
+        s = self.view.read_student()
+        if not self.is_valid(s):
             return
         if self.dao.add_student(s):
             self.view.show_message(f"Student added with id {s.id}.")
         else:
-            self.view.show_message("Could not add student.")
+            self.view.show_message("This email is already used.")
 
     def view_all_students(self):
-        self.view.show_students(self.dao.get_all_students())
+        students = self.dao.get_all_students()
+        self.view.show_students(students)
 
     def search_student(self):
-        sid = self.view.read_id()
-        s = self.dao.get_student_by_id(sid)
+        student_id = self.view.read_id()
+        s = self.dao.get_student_by_id(student_id)
         if s is None:
-            self.view.show_message(f"No student found with id {sid}")
+            self.view.show_message("No student found.")
         else:
             self.view.show_students([s])
 
     def update_student(self):
-        sid = self.view.read_id()
-        if self.dao.get_student_by_id(sid) is None:
-            self.view.show_message(f"No student found with id {sid}")
+        student_id = self.view.read_id()
+        if self.dao.get_student_by_id(student_id) is None:
+            self.view.show_message("No student found.")
             return
-        self.view.show_message("Enter new details:")
-        s = self.view.read_student_details()
-        s.id = sid
-        if not self._valid(s):
+        s = self.view.read_student()
+        s.id = student_id
+        if not self.is_valid(s):
             return
         if self.dao.update_student(s):
-            self.view.show_message("Student updated successfully.")
+            self.view.show_message("Student updated.")
         else:
-            self.view.show_message("Could not update student.")
+            self.view.show_message("This email is already used.")
 
     def delete_student(self):
-        sid = self.view.read_id()
-        if self.dao.delete_student(sid):
-            self.view.show_message("Student deleted successfully.")
+        student_id = self.view.read_id()
+        if self.dao.delete_student(student_id):
+            self.view.show_message("Student deleted.")
         else:
-            self.view.show_message(f"No student found with id {sid}")
+            self.view.show_message("No student found.")

@@ -1,6 +1,6 @@
 # 04 – OOP Interview Questions
 
-The OOP basics with full programs are on the [Core Python OOP page](../1_core_python/27_oop.md). These are the questions interviewers ask.
+The OOP basics with full programs are in the [OOP section](../6_oops/01_class_object_init_self.md). These are the questions interviewers ask.
 
 **1. What is `self`?** The object the method was called on. `obj.method(5)` is really `Class.method(obj, 5)`. It is a convention, not a keyword, but always call it `self`.
 

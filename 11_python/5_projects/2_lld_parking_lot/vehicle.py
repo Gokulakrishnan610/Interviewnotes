@@ -1,41 +1,37 @@
-# Vehicles: an Enum for the type, an abstract parent, three children, and a factory.
-from abc import ABC
-from enum import Enum
+# Parent class: what every vehicle has.
+class Vehicle:
+
+    def __init__(self, number, vehicle_type):
+        self.number = number        # "TN01AB1111"
+        self.type = vehicle_type            # "BIKE", "CAR" or "TRUCK"
+
+    def rate(self):                 # price for one hour; each child gives its own
+        return 0
 
 
-class VehicleType(Enum):
-    BIKE = "BIKE"
-    CAR = "CAR"
-    TRUCK = "TRUCK"
-
-
-class Vehicle(ABC):                       # abstract: nobody makes a plain "Vehicle"
-    type: VehicleType
+# Child classes: a Bike IS A Vehicle.
+class Bike(Vehicle):
 
     def __init__(self, number):
-        self.number = number
+        super().__init__(number, "BIKE")
 
-    def __repr__(self):
-        return f"{type(self).__name__}({self.number})"
-
-
-class Bike(Vehicle):
-    type = VehicleType.BIKE
+    def rate(self):
+        return 10
 
 
 class Car(Vehicle):
-    type = VehicleType.CAR
+
+    def __init__(self, number):
+        super().__init__(number, "CAR")
+
+    def rate(self):
+        return 20
 
 
 class Truck(Vehicle):
-    type = VehicleType.TRUCK
 
+    def __init__(self, number):
+        super().__init__(number, "TRUCK")
 
-_KINDS = {"bike": Bike, "car": Car, "truck": Truck}
-
-
-def make_vehicle(kind, number):           # Factory: the caller never writes Car(...)
-    try:
-        return _KINDS[kind.lower()](number)
-    except KeyError:
-        raise ValueError(f"unknown vehicle type: {kind}") from None
+    def rate(self):
+        return 50

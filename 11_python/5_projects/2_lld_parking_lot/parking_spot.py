@@ -1,21 +1,16 @@
-# One parking spot. vehicle is None when the spot is free.
-from vehicle import VehicleType
-
-
+# One parking spot. It fits only one type of vehicle.
 class ParkingSpot:
 
-    def __init__(self, spot_id, type_: VehicleType):
-        self.spot_id = spot_id
-        self.type = type_
-        self.vehicle = None
+    def __init__(self, spot_id, spot_type):
+        self.id = spot_id
+        self.type = spot_type
+        self.vehicle = None         # None = the spot is free
 
     def is_free(self):
         return self.vehicle is None
 
     def park(self, vehicle):
-        if not self.is_free():
-            raise RuntimeError(f"spot {self.spot_id} is taken")
         self.vehicle = vehicle
 
-    def remove_vehicle(self):
+    def leave(self):
         self.vehicle = None
