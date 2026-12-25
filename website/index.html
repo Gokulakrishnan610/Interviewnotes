@@ -100,18 +100,20 @@ footer button { min-height: 48px; padding: 0 16px; border-radius: 8px; font-weig
 #count { font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
 
 @media (min-width: 1000px) {
-  body { padding-left: 310px; }
+  body { padding-left: 310px; transition: padding-left .2s; }
   #menu { width: 310px; visibility: visible; transform: none; }
-  #open, .open #shade { display: none; }
-  #where { padding-left: 10px; }
+  .open #shade { display: none; }
+  .folded { padding-left: 0; }
+  .folded #menu { visibility: hidden; transform: translateX(-100%); }
 }
-@media (prefers-reduced-motion: reduce) { #menu { transition: none; } }
+@media (prefers-reduced-motion: reduce) { body, #menu { transition: none; } }
 @media print { header, footer, #menu, #donewrap, .copy { display: none; } body { padding: 0; } }
 </style>
 </head>
 <body>
+<script>try { if (localStorage.getItem("notes-folded") === "true") document.body.classList.add("folded"); } catch {}</script>
 <header>
-  <button id="open" aria-label="Open the topic list" aria-expanded="false">☰</button>
+  <button id="open" aria-label="Topic list" aria-controls="menu" aria-expanded="false">☰</button>
   <div id="where"></div>
   <button id="smaller" aria-label="Smaller text">A−</button>
   <button id="bigger" aria-label="Bigger text">A+</button>
@@ -174,10 +176,18 @@ function drawList() {
   $("list").innerHTML = out;
 }
 
+// Small screen: the list slides over the page ("open"). Wide screen: it stays beside the page until it is folded away.
+const wide = matchMedia("(min-width: 1000px)");
 function setMenu(open) {
   document.body.classList.toggle("open", open);
-  $("open").setAttribute("aria-expanded", open);
+  drawMenuButton();
 }
+function drawMenuButton() {
+  const shown = document.body.classList.contains("open") || (wide.matches && !document.body.classList.contains("folded"));
+  $("open").setAttribute("aria-expanded", shown);
+  $("open").title = shown ? "Hide the topic list" : "Show the topic list";
+}
+wide.onchange = () => setMenu(false);
 
 // ---------- page ----------
 let mermaidLoading;
@@ -331,7 +341,11 @@ function applyLook() {
 const go = i => { if (notes[i]) location.hash = "#/" + encodeURI(notes[i].id); };
 $("prev").onclick = () => go(current - 1);
 $("next").onclick = () => go(current + 1);
-$("open").onclick = () => setMenu(true);
+$("open").onclick = () => {
+  if (!wide.matches) return setMenu(true);
+  store.set("folded", document.body.classList.toggle("folded"));
+  drawMenuButton();
+};
 $("shade").onclick = () => setMenu(false);
 $("search").oninput = drawList;
 $("list").onclick = e => { if (e.target.closest("[aria-current]")) setMenu(false); };

@@ -1,5 +1,5 @@
 // Saves the whole site on the phone, so it opens without internet.
-const CACHE = "notes-a17b1178b0";
+const CACHE = "notes-0126da82bf";
 const FILES = [
   "./", "content.js", "manifest.json", "icon.svg",
   "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js",
